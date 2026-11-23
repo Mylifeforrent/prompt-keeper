@@ -1,0 +1,3 @@
+[submodule "docs/brands-design-md"]
+	path = docs/brands-design-md
+	url = git@github.com:ricocc/brands-design-md.git
