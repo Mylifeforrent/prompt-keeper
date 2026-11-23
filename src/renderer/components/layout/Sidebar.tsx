@@ -22,9 +22,9 @@ export function Sidebar({
   counts: { prompts: number; instructions: number; skills: number; mcp: number; sync: number }
 }) {
   return (
-    <aside className="flex w-[60px] shrink-0 flex-col border-r border-border bg-card/70 backdrop-blur-sm xl:w-[212px]">
+    <aside className="flex w-[60px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar xl:w-[216px]">
       <div className="flex items-center gap-2.5 px-3 py-4 xl:px-4">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-[0_2px_10px_-2px_color-mix(in_oklab,var(--primary)_55%,transparent)]">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[linear-gradient(140deg,#ff5757_0%,#a1131a_100%)] text-white shadow-[0_0_0_1px_rgb(255_255_255/0.14),0_8px_20px_-10px_rgb(255_87_87/0.6)]">
           <Icon name="sparkles" className="h-4 w-4" strokeWidth={2.1} />
         </div>
         <div className="hidden min-w-0 xl:block">
@@ -54,29 +54,27 @@ export function Sidebar({
               className={cn(
                 'group relative flex h-9 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg px-2 text-[13px] transition-colors xl:justify-start xl:px-2.5',
                 active
-                  ? 'bg-primary-soft font-medium text-primary'
+                  ? 'bg-card font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border)]'
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground',
               )}
             >
-              <span
-                className={cn(
-                  'absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-primary transition-opacity',
-                  active ? 'opacity-100' : 'opacity-0',
-                )}
+              <Icon
+                name={n.icon}
+                className={cn('h-[17px] w-[17px]', active && 'text-primary')}
+                strokeWidth={active ? 2.15 : 1.9}
               />
-              <Icon name={n.icon} className="h-[17px] w-[17px]" strokeWidth={active ? 2.15 : 1.9} />
               {warning && (
-                <span className="absolute right-2.5 top-2 h-1.5 w-1.5 rounded-full bg-warning ring-2 ring-card xl:hidden" />
+                <span className="absolute right-2.5 top-2 h-1.5 w-1.5 rounded-full bg-warning ring-2 ring-sidebar xl:hidden" />
               )}
               <span className="hidden xl:inline">{n.label}</span>
               {n.id !== 'settings' && (
                 <span
                   className={cn(
-                    'tabular ml-auto hidden min-w-[20px] justify-center rounded-md px-1 text-[10px] font-medium leading-[18px] xl:inline-flex',
+                    'tabular ml-auto hidden min-w-[20px] justify-center rounded-[5px] px-1 text-[10px] font-medium leading-[18px] xl:inline-flex',
                     warning
                       ? 'bg-warning-soft text-warning'
                       : active
-                        ? 'bg-primary/10 text-primary'
+                        ? 'bg-muted text-foreground/80'
                         : 'bg-muted text-muted-foreground',
                   )}
                 >
@@ -88,8 +86,8 @@ export function Sidebar({
         })}
       </nav>
 
-      <div className="hidden border-t border-border/70 p-3 xl:block">
-        <div className="rounded-lg border border-border/70 bg-muted/40 px-2.5 py-2">
+      <div className="hidden border-t border-sidebar-border p-3 xl:block">
+        <div className="rounded-lg border border-border/70 bg-card/60 px-2.5 py-2">
           <div className="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
             <Icon name="layers" className="h-3 w-3" />
             Folders are Git directories

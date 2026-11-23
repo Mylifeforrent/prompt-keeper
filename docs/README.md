@@ -9,7 +9,7 @@ When documents disagree, the higher item wins:
 1. [`AGENTS.md`](../AGENTS.md) — repository rules for contributors and agents.
 2. [`interaction-design.md`](./interaction-design.md) — UX and domain behavior source of truth.
 3. [`api-contract.md`](./api-contract.md) — binding renderer-main boundary.
-4. [`prd.md`](./prd.md), [`architecture.md`](./architecture.md), [`backend-design.md`](./backend-design.md), [`frontend-design.md`](./frontend-design.md), [`tech-stack.md`](./tech-stack.md) — product and engineering design.
+4. [`design.md`](./design.md), [`prd.md`](./prd.md), [`architecture.md`](./architecture.md), [`backend-design.md`](./backend-design.md), [`frontend-design.md`](./frontend-design.md), [`tech-stack.md`](./tech-stack.md) — visual language, product, and engineering design.
 5. [`implementation-status.md`](./implementation-status.md) — what the current code implements, simplifies, or defers.
 6. [`business-model.md`](./business-model.md) — business draft; assumptions stay annotated as assumptions.
 
@@ -28,6 +28,7 @@ The frozen visual prototype lives in [`design/prototype/`](../design/prototype/R
 | Document | Owns |
 | --- | --- |
 | [`prd.md`](./prd.md) | Product scope, priorities, and release criteria |
+| [`design.md`](./design.md) | Raycast Command Dark visual system, tokens, components, and page application |
 | [`interaction-design.md`](./interaction-design.md) | UX flows and domain behavior |
 | [`architecture.md`](./architecture.md) | Electron process model, module layout, storage, and security |
 | [`frontend-design.md`](./frontend-design.md) | Renderer architecture, folder structure, query keys, and feature behavior |

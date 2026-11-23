@@ -7,6 +7,10 @@ import type {
   AiTestInput,
   AiTestRun,
   AssetListResult,
+  AssetMoveInput,
+  AssetMoveResult,
+  AssetRenameInput,
+  AssetRenameResult,
   AssetSyncPolicyResult,
   AuditEvent,
   BootstrapSnapshot,
@@ -165,6 +169,11 @@ export interface SkillService {
   storeList(query: StoreQuery): Promise<Page<SkillStoreItem>>
 }
 
+export interface LibraryService {
+  move(input: AssetMoveInput): Promise<AssetMoveResult>
+  rename(input: AssetRenameInput): Promise<AssetRenameResult>
+}
+
 export interface McpService {
   list(query: McpQuery): Promise<AssetListResult<McpListItem>>
   get(id: string): Promise<McpDetail>
@@ -271,6 +280,7 @@ export interface Services {
   prompts: PromptService
   contracts: ContractService
   skills: SkillService
+  library: LibraryService
   mcp: McpService
   projections: ProjectionService
   sync: SyncService

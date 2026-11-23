@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompt Keeper — UI direction studies</title>
+  <style>
+    :root {
+      --paper: #f2efe9;
+      --paper-2: #e9e5dd;
+      --ink: #1c1b18;
+      --body: #5f5b53;
+      --muted: #8a857b;
+      --line: #d8d2c7;
+      --line-strong: #bdb6a9;
+      --card: #fbfaf7;
+      --accent: #e8552b;
+      --sans: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    .page {
+      width: min(1240px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 42px 0 72px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .mark {
+      display: grid;
+      width: 26px;
+      height: 26px;
+      place-items: center;
+      border-radius: 7px;
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .mark svg { width: 15px; height: 15px; }
+
+    .topline .spacer { flex: 1; }
+
+    .topline .pill {
+      padding: 6px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+    }
+
+    header.hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 48px;
+      align-items: end;
+      padding: 54px 0 46px;
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .kicker {
+      margin: 0 0 14px;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(38px, 5.4vw, 68px);
+      font-weight: 500;
+      letter-spacing: -0.052em;
+      line-height: 0.98;
+    }
+
+    h1 em {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.035em;
+    }
+
+    .lede {
+      max-width: 640px;
+      margin: 22px 0 0;
+      color: var(--body);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      font-size: 11px;
+    }
+
+    .hero-meta div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-meta div:last-child { padding-bottom: 0; border-bottom: 0; }
+
+    .hero-meta span { color: var(--muted); }
+
+    .hero-meta strong { font-family: var(--mono); font-size: 10px; font-weight: 500; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      padding: 46px 0 20px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+
+    .section-head p {
+      max-width: 520px;
+      margin: 0 0 1px auto;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+      text-align: right;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+      transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      box-shadow: 0 18px 38px -30px rgb(28 27 24 / 0.4);
+    }
+
+    .card.featured {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr);
+    }
+
+    .thumb {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card.featured .thumb {
+      border-right: 1px solid var(--line);
+      border-bottom: 0;
+      padding: 20px;
+    }
+
+    .thumb.dark { background: radial-gradient(circle at 20% 0%, #17181a 0%, #07080a 65%); }
+    .thumb.light { background: var(--paper-2); }
+
+    .thumb img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 10px 26px -18px rgb(0 0 0 / 0.55);
+    }
+
+    .thumb.dark img { border: 1px solid #23252a; }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px;
+    }
+
+    .card.featured .card-body {
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .card-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .card-eyebrow .num {
+      display: inline-grid;
+      width: 22px;
+      height: 22px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: var(--ink);
+      letter-spacing: 0;
+    }
+
+    .badge {
+      margin-left: auto;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: #1c1b18;
+      color: #f2efe9;
+      font-family: var(--sans);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+
+    .card.featured h3 { font-size: 31px; }
+
+    .card p {
+      margin: 0;
+      color: var(--body);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chips span {
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--body);
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.02em;
+    }
+
+    .card-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .card-links a {
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 500;
+      text-decoration: none;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 2px;
+    }
+
+    .card-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+    .card-links .secondary { color: var(--muted); border-color: transparent; font-weight: 400; }
+
+    table {
+      width: 100%;
+      margin-top: 10px;
+      border-collapse: collapse;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--card);
+      font-size: 11.5px;
+    }
+
+    th, td {
+      padding: 14px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    th {
+      background: var(--paper-2);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    td:first-child { white-space: nowrap; font-weight: 600; }
+    td:nth-child(2) { color: var(--body); }
+
+    .recommendation {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+      gap: 26px;
+      margin-top: 26px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+    }
+
+    .recommendation .label {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .recommendation h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+
+    .recommendation p {
+      margin: 0 0 10px;
+      color: var(--body);
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+
+    .recommendation p:last-child { margin-bottom: 0; }
+
+    .steps {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+    }
+
+    .steps h4 {
+      margin: 0 0 12px;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .steps ol {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--body);
+      font-size: 11.5px;
+      line-height: 1.7;
+    }
+
+    .steps li { margin-bottom: 8px; padding-left: 4px; }
+    .steps li:last-child { margin-bottom: 0; }
+    .steps strong { color: var(--ink); font-weight: 500; }
+
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line-strong);
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    footer .spacer { flex: 1; }
+
+    @media (max-width: 900px) {
+      header.hero { grid-template-columns: 1fr; gap: 28px; }
+      .gallery { grid-template-columns: 1fr; }
+      .card.featured { grid-column: auto; display: flex; }
+      .card.featured .thumb { border-right: 0; border-bottom: 1px solid var(--line); padding: 16px; }
+      .card.featured .card-body { padding: 20px; }
+      .card.featured h3 { font-size: 25px; }
+      .recommendation { grid-template-columns: 1fr; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 8px; }
+      .section-head p { margin: 0; text-align: left; }
+      .table-wrap { overflow-x: auto; }
+      table { min-width: 800px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topline">
+      <span class="mark">
+        <svg viewBox="0 0 128 128" aria-hidden="true"><path d="M64 30c2.1 0 3.8 1.4 4.7 3.9l6.3 17.9c1.2 3.4 2.1 4.3 5.5 5.5l17.9 6.3c2.5.9 3.9 2.6 3.9 4.7s-1.4 3.8-3.9 4.7l-17.9 6.3c-3.4 1.2-4.3 2.1-5.5 5.5l-6.3 17.9c-.9 2.5-2.6 3.9-4.7 3.9s-3.8-1.4-4.7-3.9l-6.3-17.9c-1.2-3.4-2.1-4.3-5.5-5.5l-17.9-6.3c-2.5-.9-3.9-2.6-3.9-4.7s1.4-3.8 3.9-4.7l17.9-6.3c3.4-1.2 4.3-2.1 5.5-5.5l6.3-17.9c.9-2.5 2.6-3.9 4.7-3.9Z" fill="currentColor"/></svg>
+      </span>
+      Prompt Keeper
+      <span class="spacer"></span>
+      <span class="pill">Selected: 02 Raycast · Command Dark</span>
+    </div>
+
+    <header class="hero">
+      <div>
+        <p class="kicker">UI direction · five candidates</p>
+        <h1>Five ways to dress <em>the library.</em></h1>
+        <p class="lede">The same Prompt Keeper screen — sidebar, prompt list, and detail editor — rendered through five brand systems. The content and layout are identical on purpose, so the comparison is about tone, density, hierarchy, and how each system treats a long-lived desktop workspace.</p>
+      </div>
+      <div class="hero-meta">
+        <div><span>Screen</span><strong>Prompts library</strong></div>
+        <div><span>Canvas</span><strong>1440 × 900</strong></div>
+        <div><span>Content</span><strong>Identical</strong></div>
+        <div><span>App code</span><strong>Applied</strong></div>
+        <div><span>Status</span><strong>Selected · Raycast</strong></div>
+      </div>
+    </header>
+
+    <div class="section-head">
+      <h2>The five directions</h2>
+      <p>Each direction keeps the product's actual jobs: browse assets, read and edit a prompt, see delivery state, and sync with Git. Click a card to open the full-size study.</p>
+    </div>
+
+    <div class="gallery">
+      <article class="card featured">
+        <a class="thumb dark" href="scheme-02-raycast.html">
+          <img src="previews/02-raycast.png" alt="Raycast-inspired Prompt Keeper interface with near-black chrome, a white primary button, keycaps, and colored icon tiles." loading="lazy">
+        </a>
+        <div class="card-body">
+          <div class="card-eyebrow">
+            <span class="num">02</span>
+            Raycast
+            <span class="badge">Selected</span>
+          </div>
+          <h3>Command Dark</h3>
+          <p>Near-black desktop chrome, keycaps, and saturated category accents. The selected direction: the app now uses this command-deck language across every workspace.</p>
+          <div class="chips">
+            <span>Dark-first</span><span>Desktop-native</span><span>Keyboard hints</span><span>Implemented</span>
+          </div>
+          <div class="card-links">
+            <a href="scheme-02-raycast.html">Open full screen →</a>
+            <a class="secondary" href="#recommendation">Why this one</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb dark" href="scheme-01-linear.html">
+          <img src="previews/01-linear.png" alt="Linear-inspired Prompt Keeper interface with dark graphite surfaces, violet selection, and an acid-lime primary action." loading="lazy">
+        </a>
+        <div class="card-body">
+          <div class="card-eyebrow"><span class="num">01</span>Linear</div>
+          <h3>Precision Dark</h3>
+          <p>Midnight graphite, hairline structure, compact rows, and one acid-lime action. The runner-up for a dense, keyboard-driven control plane.</p>
+          <div class="chips">
+            <span>Dark-first</span><span>High density</span><span>Monochrome</span>
+          </div>
+          <div class="card-links"><a href="scheme-01-linear.html">Open full screen →</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb light" href="scheme-03-notion.html">
+          <img src="previews/03-notion.png" alt="Notion-inspired Prompt Keeper interface with warm paper canvas, white cards, colored tags, and a blue primary action." loading="lazy">
+        </a>
+        <div class="card-body">
+          <div class="card-eyebrow"><span class="num">03</span>Notion</div>
+          <h3>Warm Library</h3>
+          <p>Warm paper, flat white cards, colored tags, and a serif accent. Optimized for reading and writing prompt content rather than scanning a control plane.</p>
+          <div class="chips">
+            <span>Light</span><span>Warm</span><span>Content-first</span>
+          </div>
+          <div class="card-links"><a href="scheme-03-notion.html">Open full screen →</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb light" href="scheme-04-supabase.html">
+          <img src="previews/04-supabase.png" alt="Supabase-inspired Prompt Keeper interface with white technical surfaces, emerald accents, monospace metadata, and a dark prompt editor." loading="lazy">
+        </a>
+        <div class="card-body">
+          <div class="card-eyebrow"><span class="num">04</span>Supabase</div>
+          <h3>Developer Green</h3>
+          <p>White technical surfaces, an emerald signal, monospace metadata, and a dark code-like prompt surface. Precise and infrastructure-adjacent.</p>
+          <div class="chips">
+            <span>Light</span><span>Technical</span><span>Sharp edges</span>
+          </div>
+          <div class="card-links"><a href="scheme-04-supabase.html">Open full screen →</a></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="thumb light" href="scheme-05-cursor.html">
+          <img src="previews/05-cursor.png" alt="Cursor-inspired Prompt Keeper interface with cream paper canvas, orange primary action, editor tabs, and pastel status pills." loading="lazy">
+        </a>
+        <div class="card-body">
+          <div class="card-eyebrow"><span class="num">05</span>Cursor</div>
+          <h3>Editor Paper</h3>
+          <p>Cream paper, an orange CTA, a tabbed prompt editor, and pastel activity pills. Treats the prompt file as the hero and the library as its index.</p>
+          <div class="chips">
+            <span>Light</span><span>Warm</span><span>Editor-first</span>
+          </div>
+          <div class="card-links"><a href="scheme-05-cursor.html">Open full screen →</a></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-head">
+      <h2>How they differ</h2>
+      <p>The choice is less about color and more about what the interface should optimize: throughput, reading comfort, technical clarity, or file-level editing.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Direction</th>
+            <th>First impression</th>
+            <th>Density</th>
+            <th>Signature move</th>
+            <th>Best when</th>
+            <th>Watch out</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>01 Linear</td>
+            <td>Calm, precise daily driver</td>
+            <td>High</td>
+            <td>Acid-lime action + violet selection</td>
+            <td>You scan, copy, and dispatch all day</td>
+            <td>Lime must stay rare; derive light mode carefully</td>
+          </tr>
+          <tr>
+            <td>02 Raycast · selected</td>
+            <td>Native desktop command deck</td>
+            <td>Medium-high</td>
+            <td>White pill CTA, keycaps, colored tiles</td>
+            <td>Keyboard-first use and a launcher feel</td>
+            <td>Many accent colors can compete with status</td>
+          </tr>
+          <tr>
+            <td>03 Notion</td>
+            <td>Warm notebook you want to write in</td>
+            <td>Medium</td>
+            <td>Paper canvas, white cards, colored tags</td>
+            <td>Prompt reading and writing is the main job</td>
+            <td>Feels more like a library than a control plane</td>
+          </tr>
+          <tr>
+            <td>04 Supabase</td>
+            <td>Technical, clean, infrastructure-adjacent</td>
+            <td>High</td>
+            <td>Emerald signal + dark code surface</td>
+            <td>Sync and delivery state should feel precise</td>
+            <td>The dark editor dominates the screen</td>
+          </tr>
+          <tr>
+            <td>05 Cursor</td>
+            <td>Editorial IDE for prompt files</td>
+            <td>Medium-high</td>
+            <td>Cream paper, orange CTA, tabbed editor</td>
+            <td>The prompt file is the hero object</td>
+            <td>Orange must stay reserved for one action</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-head" id="recommendation">
+      <h2>Selected direction</h2>
+      <p>Raycast — Command Dark was chosen and is now applied to the application. The other four studies remain available for comparison.</p>
+    </div>
+
+    <div class="recommendation">
+      <div>
+        <p class="label">Selected</p>
+        <h3>02 · Raycast — Command Dark</h3>
+        <p>Prompt Keeper is a dense desktop control plane, and Raycast's language makes that feel native: a near-black canvas, hairline structure, an inverted white primary action, visible keycaps, and saturated but small status accents.</p>
+        <p>Dark is the canonical theme. A high-contrast light variant is derived from the same hierarchy. The blue accent is reserved for selection and focus; green, yellow, and red carry state.</p>
+        <p>The complete system lives in <a href="../../docs/design.md">docs/design.md</a>. Implementation details are mapped to the semantic tokens in <code>src/renderer/index.css</code>.</p>
+      </div>
+      <div class="steps">
+        <h4>Applied</h4>
+        <ol>
+          <li><strong>Token set.</strong> Dark and light values are mapped to the existing semantic CSS variables.</li>
+          <li><strong>All workspaces.</strong> Sidebar, top bar, lists, detail views, editors, sync, settings, modals, empty states, and first run share the system.</li>
+          <li><strong>Default theme.</strong> Dark is now the default for new and unset preferences; existing explicit preferences are preserved.</li>
+          <li><strong>Verification.</strong> Build, tests, language scan, and a running-app check are recorded in the implementation session.</li>
+        </ol>
+      </div>
+    </div>
+
+    <footer>
+      <span>Direction 02 applied · the other four pages remain static comparison studies</span>
+      <span class="spacer"></span>
+      <span>Prompt Keeper · 2026</span>
+    </footer>
+  </div>
+</body>
+</html>

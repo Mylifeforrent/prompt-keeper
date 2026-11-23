@@ -7,6 +7,7 @@
 
 export * from './common'
 export * from './app'
+export * from './library'
 export * from './prompts'
 export * from './instructions'
 export * from './skills'

@@ -182,8 +182,8 @@ function SyncOverview({
   if (!repo) {
     return (
       <div className="mx-auto max-w-5xl space-y-4 p-5">
-        <section className="rounded-2xl border border-dashed border-border bg-card p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+        <section className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-primary/20 bg-primary-soft text-primary">
             <Icon name="lock" className="h-6 w-6" />
           </div>
           <h2 className="mt-3 text-base font-semibold">Your library is local-first</h2>
@@ -248,11 +248,10 @@ function SyncOverview({
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-5">
-      <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary-soft/70 via-transparent to-transparent" />
-        <div className="relative">
+      <section className="rounded-xl border border-border bg-card p-5">
+        <div>
           <div className="flex flex-wrap items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary-soft text-primary">
               <Icon name="gitBranch" className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
@@ -599,7 +598,7 @@ function StatCard({
     <button
       type="button"
       onClick={onClick}
-      className="cursor-pointer rounded-xl border border-border bg-card p-4 text-left transition-all hover:border-primary/40 hover:shadow-md"
+      className="cursor-pointer rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-border-strong hover:bg-muted/30"
     >
       <div className="flex items-center gap-2">
         <span

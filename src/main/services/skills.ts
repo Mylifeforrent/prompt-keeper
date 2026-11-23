@@ -757,6 +757,12 @@ export function createSkillService(ctx: AppContext): SkillService {
       const nextTitle =
         input.title !== undefined ? (typeof input.title === 'string' ? input.title.trim() : '') : asset.title
       if (!nextTitle) throw validationError('A title is required.', [{ path: 'title', message: 'Required.' }])
+      const nextSlug = input.slug !== undefined ? textValue(input.slug, '').trim() : undefined
+      if (input.slug !== undefined && !nextSlug) {
+        throw validationError('The directory name cannot be empty.', [
+          { path: 'slug', message: 'Enter a directory name.' },
+        ])
+      }
       const nextFolder = input.folder !== undefined ? normalizeFolder(input.folder) : asset.folder
       const folderError = validateFolder(nextFolder)
       if (folderError) throw validationError(folderError, [{ path: 'folder', message: folderError }])
@@ -777,19 +783,23 @@ export function createSkillService(ctx: AppContext): SkillService {
 
       const row = readSkillRow(ctx, asset.id)
       let revisionCreated = false
+      let pathChanged = false
       const tx = ctx.db.transaction(() => {
         if (
           input.title !== undefined ||
           input.folder !== undefined ||
+          input.slug !== undefined ||
           input.description !== undefined ||
           input.tags !== undefined
         ) {
-          ctx.assets.setMetadata(asset.id, {
+          const updated = ctx.assets.setMetadata(asset.id, {
             ...(input.title !== undefined ? { title: nextTitle } : {}),
             ...(input.folder !== undefined ? { folder: nextFolder } : {}),
+            ...(nextSlug !== undefined ? { slug: nextSlug } : {}),
             ...(input.description !== undefined ? { description: nextDescription } : {}),
             ...(input.tags !== undefined ? { tags: nextTags } : {}),
           })
+          pathChanged = updated.slug !== asset.slug || updated.folder !== asset.folder
         }
         ctx.db
           .prepare('UPDATE skills SET version_label = ?, author = ?, category = ?, icon = ? WHERE asset_id = ?')
@@ -809,8 +819,10 @@ export function createSkillService(ctx: AppContext): SkillService {
       })
       tx()
 
-      if (revisionCreated) {
+      if (revisionCreated || pathChanged) {
         recordLocalChange(ctx, asset.id)
+      }
+      if (revisionCreated) {
         markDeploymentsStale(ctx, asset.id)
         ctx.events.domainChanged('dispatch', 'reconciled', [asset.id])
       }

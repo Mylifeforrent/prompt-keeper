@@ -48,7 +48,7 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [createSignal, setCreateSignal] = useState<CreateSignal>({ n: 0, page: 'prompts' })
   const [openAsset, setOpenAsset] = useState<OpenAssetRequest | null>(null)
-  const [theme, setTheme] = useState<ThemeMode>('system')
+  const [theme, setTheme] = useState<ThemeMode>('dark')
   const [operations, setOperations] = useState<OperationRef[]>([])
   const [progress, setProgress] = useState<Record<string, OperationProgressEvent>>({})
   const [completed, setCompleted] = useState<OperationCompletedEvent[]>([])
@@ -254,7 +254,7 @@ export default function App() {
   if (bootstrap.isError) {
     return (
       <div className="flex h-full items-center justify-center p-8">
-        <div className="max-w-md rounded-2xl border border-border bg-card p-6 text-center">
+        <div className="max-w-md rounded-xl border border-border bg-card p-6 text-center">
           <Icon name="alert" className="mx-auto h-6 w-6 text-danger" />
           <h1 className="mt-3 text-sm font-semibold">Prompt Keeper could not start</h1>
           <p className="mt-2 text-xs leading-5 text-muted-foreground">{errorMessage(bootstrap.error)}</p>

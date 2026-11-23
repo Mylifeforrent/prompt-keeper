@@ -319,7 +319,7 @@ The top bar shows repository connection state and pending change count; clicking
 Acceptance: the indicator updates after fetch, pull, push, and conflict resolution without a full reload.
 
 **APP-004 (P0) Theme support.**
-Light, dark, and system themes are available and persist across restarts.
+Command Dark is the default; light and system themes are available and persist across restarts.
 Acceptance: switching themes applies immediately; system mode follows OS changes.
 
 **APP-005 (P0) Feedback and confirmation.**

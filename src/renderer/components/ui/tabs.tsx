@@ -40,7 +40,7 @@ export function Tabs({
       aria-orientation="horizontal"
       onKeyDown={onKeyDown}
       className={cn(
-        'inline-flex shrink-0 items-center gap-0.5 rounded-xl border border-border/70 bg-muted/80 p-1',
+        'inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-border bg-card p-0.5',
         className,
       )}
     >
@@ -58,10 +58,10 @@ export function Tabs({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(t.value)}
             className={cn(
-              'flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-medium transition-all duration-150',
+              'flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-medium transition-all duration-150',
               active
-                ? 'bg-card text-foreground shadow-sm ring-1 ring-border/60'
-                : 'text-muted-foreground hover:bg-card/60 hover:text-foreground',
+                ? 'bg-muted text-foreground shadow-[inset_0_0_0_1px_var(--border)]'
+                : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
             )}
           >
             {t.label}
@@ -69,7 +69,7 @@ export function Tabs({
               <span
                 className={cn(
                   'tabular rounded px-1 text-[10px] leading-4',
-                  active ? 'bg-muted text-foreground/70' : 'bg-border/50 text-muted-foreground',
+                  active ? 'bg-background text-foreground/70' : 'bg-border/50 text-muted-foreground',
                 )}
               >
                 {t.count}

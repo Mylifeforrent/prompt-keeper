@@ -203,7 +203,7 @@ export function McpLibrary({ query, createSignal, focus }: McpLibraryProps) {
                 className="h-8 pl-8 text-xs"
               />
             </div>
-            <Button size="sm" onClick={() => setCreating(true)} title="New MCP server (shortcut N)">
+            <Button size="sm" variant="outline" onClick={() => setCreating(true)} title="New MCP server (shortcut N)">
               <Icon name="plus" className="h-3.5 w-3.5" />
               New
             </Button>
@@ -1322,7 +1322,7 @@ export function McpStoreTab({ query, onAdded }: { query: string; onAdded: () => 
                 key={item.id}
                 type="button"
                 onClick={() => setDetail(item)}
-                className="group flex cursor-pointer flex-col rounded-xl border border-border bg-card p-4 text-left shadow-[var(--shadow-card)] transition-all duration-150 hover:-translate-y-px hover:border-primary/35 hover:shadow-md"
+                className="group flex cursor-pointer flex-col rounded-xl border border-border bg-card p-4 text-left transition-colors duration-150 hover:border-border-strong hover:bg-muted/30"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/15 bg-primary-soft text-primary">

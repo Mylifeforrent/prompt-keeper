@@ -8,6 +8,10 @@ import type {
   AiTestInput,
   AiTestRun,
   AssetListResult,
+  AssetMoveInput,
+  AssetMoveResult,
+  AssetRenameInput,
+  AssetRenameResult,
   AssetSyncPolicyResult,
   AuditEvent,
   BootstrapSnapshot,
@@ -195,6 +199,10 @@ export interface PromptKeeperBridge {
     list(): Promise<IpcResult<GlobalTargetDetail[]>>
     updatePath(input: GlobalTargetUpdateInput): Promise<IpcResult<GlobalTargetUpdateResult>>
     restoreDefault(input: { targetId: string }): Promise<IpcResult<GlobalTargetUpdateResult>>
+  }
+  library: {
+    move(input: AssetMoveInput): Promise<IpcResult<AssetMoveResult>>
+    rename(input: AssetRenameInput): Promise<IpcResult<AssetRenameResult>>
   }
   skills: {
     list(query: SkillQuery): Promise<IpcResult<AssetListResult<SkillListItem>>>

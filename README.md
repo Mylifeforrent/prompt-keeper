@@ -28,9 +28,9 @@
 </div>
 
 <p align="center">
-  <img src="assets/screenshots/01-prompts-library.png" alt="Prompt Keeper desktop app showing the Prompts library with folders, tags, variables, and a selected prompt" width="100%" />
+  <img src="assets/screenshots/08-dark-prompts.png" alt="Prompt Keeper in Command Dark showing the Prompts library with folders, tags, variables, and a selected prompt" width="100%" />
   <br />
-  <sub>One library for four asset types — with folders, tags, variables, versions, and optional Git sync.</sub>
+  <sub>One library for four asset types — Command Dark by default, with folders, tags, variables, versions, and optional Git sync.</sub>
 </p>
 
 ---
@@ -51,6 +51,8 @@ What changes when you use it:
 ---
 
 ## Everything in one library
+
+Prompt, Instruction, and Skill lists behave like a file manager: Cmd/Ctrl-click and Shift-click to select one or many, drag the selection onto a folder in the tree, or rename the repository file without changing the display title. Moves and renames update pending sync paths; nothing is pushed or projected until you confirm it.
 
 ### Prompts — write once, render for the task
 
@@ -190,9 +192,9 @@ Prompt Keeper is local-first by construction, not by configuration.
 - **Actions are auditable.** Projections, dispatches, syncs, conflicts, backups, and restores produce audit events that carry IDs, never content or secrets.
 
 <p align="center">
-  <img src="assets/screenshots/08-dark-prompts.png" alt="Prompt Keeper in dark theme with the local prompt library" width="100%" />
+  <img src="assets/screenshots/01-prompts-library.png" alt="Prompt Keeper in the derived light theme with the local prompt library" width="100%" />
   <br />
-  <sub>Light, dark, and system themes. Same dense desktop layout, same local data.</sub>
+  <sub>Command Dark is the default; the derived light theme and system theme keep the same layout and semantic tokens.</sub>
 </p>
 
 ### Designed for the way you already work
@@ -300,6 +302,7 @@ src/shared/domain/            Pure domain modules
 assets/                       README brand assets and product screenshots
 scripts/                      Build, test, and README capture tooling
 design/prototype/             Frozen design prototype (not shipped)
+design/ui-schemes/            UI direction studies and the selected Raycast reference
 tests/unit/                   Domain tests
 tests/integration/            SQLite, blob, and asset tests
 tests/e2e/                    Playwright Electron tests
@@ -363,6 +366,7 @@ Full frontmatter and file schemas: [`docs/interaction-design.md`](docs/interacti
 | Document | Purpose |
 | --- | --- |
 | [`docs/README.md`](docs/README.md) | Documentation index, authority order, and reading paths |
+| [`docs/design.md`](docs/design.md) | Raycast Command Dark visual system, tokens, components, and page application |
 | [`docs/prd.md`](docs/prd.md) | Product requirements, scope, priority, and release criteria |
 | [`docs/architecture.md`](docs/architecture.md) | Electron process model, storage, sync, dispatch, and security |
 | [`docs/frontend-design.md`](docs/frontend-design.md) | Renderer architecture and feature design |

@@ -80,6 +80,8 @@ export interface SkillUpdateInput {
   title?: string
   description?: string
   folder?: string
+  /** Directory name for `skills/<folder>/<slug>/SKILL.md`. */
+  slug?: string
   icon?: string
   author?: string
   versionLabel?: string

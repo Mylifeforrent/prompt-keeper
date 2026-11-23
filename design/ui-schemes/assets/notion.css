@@ -1,0 +1,272 @@
+/* Direction 03 — Notion: warm paper library. */
+
+.scheme-notion {
+  --sans: "NotionInter", "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --serif: "Lyon Text", "Source Serif Pro", Georgia, "Times New Roman", serif;
+
+  --stage-bg: #e8e4de;
+  --stage-text: #111111;
+  --stage-muted: #75726c;
+  --stage-line: rgb(0 0 0 / 0.12);
+
+  --app-bg: #f6f5f4;
+  --frame-line: rgb(0 0 0 / 0.12);
+  --frame-radius: 14px;
+  --frame-shadow: 0 4px 12px rgb(0 0 0 / 0.1), 0 34px 70px -46px rgb(0 0 0 / 0.35);
+
+  --titlebar-bg: #f6f5f4;
+  --titlebar-line: rgb(0 0 0 / 0.08);
+  --titlebar-text: #111111;
+  --titlebar-muted: #757575;
+  --light-1: #f0655a;
+  --light-2: #f2bd4b;
+  --light-3: #4eb763;
+
+  --sidebar-bg: #f6f5f4;
+  --sidebar-line: rgb(0 0 0 / 0.08);
+  --main-bg: #f6f5f4;
+  --topbar-bg: #f6f5f4;
+  --list-bg: #f6f5f4;
+  --list-line: rgb(0 0 0 / 0.08);
+  --detail-bg: #f6f5f4;
+
+  --surface: #ffffff;
+  --surface-2: rgb(0 0 0 / 0.035);
+  --surface-3: rgb(0 0 0 / 0.06);
+  --text: #111111;
+  --text-2: #615d59;
+  --text-3: #757575;
+  --text-4: #9b9691;
+  --line: rgb(0 0 0 / 0.08);
+  --line-soft: rgb(0 0 0 / 0.055);
+  --line-strong: rgb(0 0 0 / 0.16);
+
+  --accent: #0075de;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6f3fe;
+  --accent-text: #0075de;
+  --success: #097fe8;
+  --success-soft: #e6f3fe;
+  --warning: #b06f00;
+  --warning-soft: #fff1d0;
+  --danger: #cf2a13;
+  --danger-soft: #fee7e2;
+
+  --active-bg: rgb(0 0 0 / 0.055);
+  --active-text: #111111;
+  --active-bar: transparent;
+  --count-bg: rgb(0 0 0 / 0.055);
+  --active-count-bg: rgb(0 0 0 / 0.08);
+  --active-count-text: #111111;
+
+  --nav-radius: 8px;
+  --control-radius: 8px;
+  --card-radius: 12px;
+  --card-radius-sm: 12px;
+  --row-radius: 12px;
+  --tag-radius: 999px;
+  --pill-radius: 999px;
+  --brand-radius: 7px;
+  --row-gap: 8px;
+
+  --input-bg: #ffffff;
+  --kbd-bg: rgb(0 0 0 / 0.04);
+  --kbd-line: rgb(0 0 0 / 0.08);
+  --kbd-shadow: none;
+  --tag-bg: rgb(0 0 0 / 0.055);
+  --tag-text: #615d59;
+  --chip-active-bg: #e6f3fe;
+  --chip-active-text: #0075de;
+  --chip-active-line: transparent;
+
+  --row-bg: #ffffff;
+  --row-line: rgb(0 0 0 / 0.08);
+  --row-active-bg: #ffffff;
+  --row-active-line: #0075de;
+  --row-active-shadow: none;
+  --row-icon-bg: #ffffff;
+  --row-icon-line: rgb(0 0 0 / 0.1);
+  --row-icon-text: #111111;
+  --row-icon-radius: 8px;
+
+  --editor-bg: #ffffff;
+  --editor-head-bg: #ffffff;
+  --panel-bg: #ffffff;
+  --code-bg: #f3f2f1;
+  --code-line: transparent;
+  --code-text: #37352f;
+
+  --prompt-font: var(--sans);
+  --prompt-size: 13px;
+  --prompt-line: 1.72;
+  --prompt-text: #37352f;
+  --prompt-heading-transform: none;
+  --prompt-heading-tracking: 0;
+
+  --title-size: 24px;
+  --title-weight: 600;
+  --title-tracking: -0.022em;
+  --desc-font: var(--serif);
+  --eyebrow-transform: none;
+  --eyebrow-tracking: 0;
+
+  --primary-shadow: none;
+  --brand-shadow: none;
+  --card-shadow: none;
+  --toggle-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.scheme-notion .brand-mark {
+  background: #111111;
+  color: #ffffff;
+}
+
+.scheme-notion .brand-sub {
+  color: #757575;
+}
+
+.scheme-notion .nav-item.active svg {
+  color: #0075de;
+}
+
+.scheme-notion .list-head h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.scheme-notion .filters .chip.active {
+  font-weight: 500;
+}
+
+.scheme-notion .row {
+  padding: 10px;
+}
+
+.scheme-notion .row:nth-child(1) .row-icon {
+  border-color: rgb(0 0 0 / 0.1);
+  background: #ffb110;
+  color: #111111;
+}
+
+.scheme-notion .row:nth-child(2) .row-icon {
+  border-color: rgb(0 0 0 / 0.1);
+  background: #62aef0;
+  color: #111111;
+}
+
+.scheme-notion .row:nth-child(3) .row-icon {
+  border-color: rgb(0 0 0 / 0.1);
+  background: #f64932;
+  color: #ffffff;
+}
+
+.scheme-notion .row:nth-child(4) .row-icon {
+  border-color: rgb(0 0 0 / 0.1);
+  background: #b18164;
+  color: #ffffff;
+}
+
+.scheme-notion .row:nth-child(5) .row-icon {
+  border-color: rgb(0 0 0 / 0.1);
+  background: #62aef0;
+  color: #111111;
+}
+
+.scheme-notion .row:nth-child(6) .row-icon {
+  border-color: rgb(0 0 0 / 0.1);
+  background: #02093a;
+  color: #ffffff;
+}
+
+.scheme-notion .row .tag:nth-child(1) {
+  background: #ffb110;
+  color: #111111;
+}
+
+.scheme-notion .row .tag:nth-child(2) {
+  background: #e6f3fe;
+  color: #0075de;
+}
+
+.scheme-notion .row:hover:not(.active) {
+  border-color: rgb(0 0 0 / 0.14);
+}
+
+.scheme-notion .row.active {
+  box-shadow: inset 2px 0 0 #0075de;
+}
+
+.scheme-notion .row.active .row-icon {
+  border-color: #0075de;
+}
+
+.scheme-notion .row-state {
+  border-radius: 999px;
+  padding: 3px 6px;
+}
+
+.scheme-notion .detail-desc {
+  max-width: 590px;
+  color: #615d59;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.scheme-notion .detail-meta .tag:nth-of-type(1) {
+  background: #ffb110;
+  color: #111111;
+}
+
+.scheme-notion .detail-meta .tag:nth-of-type(2) {
+  background: #e6f3fe;
+  color: #0075de;
+}
+
+.scheme-notion .detail-meta .tag:nth-of-type(3) {
+  background: #ffe9e5;
+  color: #cf2a13;
+}
+
+.scheme-notion .panel h3 {
+  color: #9b9691;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.scheme-notion .var-row .name {
+  color: #0075de;
+}
+
+.scheme-notion .prompt h4 {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.scheme-notion .prompt .var {
+  background: #e6f3fe;
+  color: #0075de;
+}
+
+.scheme-notion .editor-card {
+  border-color: rgb(0 0 0 / 0.1);
+}
+
+.scheme-notion .btn-primary {
+  font-weight: 500;
+}
+
+.scheme-notion .btn-ghost {
+  background: transparent;
+}
+
+.scheme-notion .tb-status {
+  color: #757575;
+}
+
+.scheme-notion .tb-status .pulse {
+  background: #097fe8;
+  box-shadow: 0 0 0 2px #e6f3fe;
+}

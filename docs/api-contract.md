@@ -72,7 +72,7 @@ Out of scope:
 - Channels use `domain:verb` in lower camel case, for example `sync:repoGet` and `projections:overwriteDrift`.
 - A channel performs one use case. Do not add flag-only channels that switch unrelated behavior.
 - Read channel verbs include `list`, `get`, `versions`, `files`, `resolve`, `compile`, `health`, `matrix`, `status`, or `history`.
-- Write channel verbs include `create`, `update`, `delete`, `restore`, `restoreVersion`, `setSyncPolicy`, `setFavorite`, `setPinned`, `setEnabled`, `import`, `project`, `dispatch`, `apply`, `remove`, `rollback`, `pull`, `push`, `review`, `cancel`, `backup`, or `reset`.
+- Write channel verbs include `create`, `update`, `delete`, `restore`, `restoreVersion`, `setSyncPolicy`, `setFavorite`, `setPinned`, `setEnabled`, `move`, `rename`, `import`, `project`, `dispatch`, `apply`, `remove`, `rollback`, `pull`, `push`, `review`, `cancel`, `backup`, or `reset`.
 - Long-running writes return an operation reference, not a final result.
 - Event names use `domain:event` in lower camel case, for example `domain:changed` and `operation:completed`.
 - Preload method names mirror the channel verb exactly. Do not create aliases.
@@ -470,7 +470,7 @@ Rules:
 - Folder paths use `/` separators, no leading slash, no trailing slash, and no `.` or `..` segments.
 - The root folder is `''`.
 - Slug generation is shared code. Duplicate slugs within the same `kind` and `folder` are rejected with `CONFLICT` and `details.kind: 'duplicate'`.
-- Moving an asset changes its `folder`, repository path, and pending sync paths. The backend never deletes or renames the remote file on a local move.
+- Moving or renaming an asset updates its `folder`, `slug`, repository path, and pending sync paths. The remote file changes only on an explicit push: the new path is written and the previous path is removed.
 - Repository paths follow [`docs/prd.md`](./prd.md) section 9.1 exactly.
 
 ## 6. Channel catalog
@@ -645,7 +645,14 @@ MCP dispatch uses `mcp:apply` and `mcp:remove`. The matrix includes MCP rows, bu
 | `ai:cancel` | `{ streamId: string }` | `CancelResult` | Stops the stream and records cancellation |
 | `ai:history` | `AiHistoryQuery` | `Page<AiTestRun>` | Local history, no secrets |
 
-### 6.12 Events
+### 6.12 Library file operations
+
+| Channel | Request | Response | Notes |
+| --- | --- | --- | --- |
+| `library:move` | `AssetMoveInput` | `AssetMoveResult` | Moves selected Prompts, Contracts, or Skills to one folder; reports per-item results |
+| `library:rename` | `AssetRenameInput` | `AssetRenameResult` | Renames the display title and/or repository file stem; requires the current revision when provided |
+
+### 6.13 Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
@@ -823,6 +830,64 @@ interface ProjectRemoveResult {
 
 `prompts:folders` exists because the Prompt workspace loads the tree independently. The other asset workspaces use `folders` from their list result. Both sources must produce identical trees for identical filters.
 
+### 8.6 Library move and rename
+
+`library:move` and `library:rename` are the batch surface used by list selection and drag-and-drop. They delegate to the per-kind update rules, so revisions, sync changes, projection staleness, and deployment status follow the same code paths as an edit dialog.
+
+```ts
+interface AssetPathInfo {
+  id: string
+  kind: AssetKind
+  title: string
+  slug: string
+  folder: string
+  /** Skill paths point at the skill directory; other kinds point at the file. */
+  repoPath: string
+  currentRevisionId: string
+}
+
+interface AssetMoveInput {
+  ids: string[]
+  folder: string
+  requestId?: string
+}
+
+interface AssetMoveFailure {
+  id: string
+  code: IpcErrorCode
+  message: string
+}
+
+interface AssetMoveResult {
+  moved: AssetPathInfo[]
+  skipped: string[]
+  failed: AssetMoveFailure[]
+}
+
+interface AssetRenameInput {
+  id: string
+  title: string
+  /** File stem without extension. Omit it to derive the stem from the title. */
+  slug?: string
+  expectedRevisionId?: string
+  requestId?: string
+}
+
+interface AssetRenameResult {
+  asset: AssetPathInfo
+}
+```
+
+Rules:
+
+- `library:move` accepts at most 500 unique IDs. An invalid or deleted ID fails that item without aborting the batch.
+- An asset already in the destination folder is returned in `skipped` and creates no revision.
+- Moving a Prompt or Contract creates a revision so the canonical file carries the new folder. Moving a Skill records the new repository path without rewriting its file set.
+- `library:rename` requires a non-empty title. `slug` is normalized by the shared slug function; a missing `slug` derives one from the title.
+- A stale `expectedRevisionId` returns `REVISION_CONFLICT`. When omitted, the backend uses the current revision.
+- Renaming a Prompt, Contract, or Skill updates pending outgoing sync changes. It never writes a repository path, projection, or Agent directory directly.
+- `UNSUPPORTED` is returned for asset kinds without a library update rule (MCP in this phase).
+
 ```ts
 interface PromptFolderQuery {
   search?: string
@@ -899,6 +964,7 @@ interface PromptUpdateInput {
   title?: string
   description?: string
   folder?: string
+  slug?: string
   tags?: string[]
   systemPrompt?: string
   userPrompt?: string
@@ -1057,6 +1123,7 @@ interface ContractUpdateInput {
   description?: string
   body?: string
   folder?: string
+  slug?: string
   scope?: ContractScope
   pathPrefix?: string | null
   activation?: ContractActivation
@@ -1412,6 +1479,7 @@ interface SkillUpdateInput {
   title?: string
   description?: string
   folder?: string
+  slug?: string
   icon?: string
   author?: string
   versionLabel?: string
@@ -2982,3 +3050,4 @@ The shared contract module must include automated checks. The repository current
 | Date | Change |
 | --- | --- |
 | 2026-11-19 | Initial contract draft. Adds missing version, restore-version, favorite, target registry, change-detail, global projection action, reverse import, reset, AI provider, and prompt catalog channels. Resolves frontend and backend naming differences. |
+| 2026-11-22 | Adds `library:move` and `library:rename` for multi-select and drag-and-drop, plus the optional `slug` field on Prompt, Contract, and Skill updates. |

@@ -385,17 +385,16 @@ export class AssetStore {
     const folder = patch.folder !== undefined ? normalizeFolder(patch.folder) : asset.folder
     const folderError = validateFolder(folder)
     if (folderError) throw new AppError('VALIDATION', folderError)
-    const desiredSlug =
-      patch.slug ??
-      (patch.title !== undefined && patch.folder !== undefined
-        ? slugify(patch.title, assetId)
-        : patch.title !== undefined
-          ? slugify(patch.title, assetId)
-          : asset.slug)
-    const slug =
-      patch.title !== undefined || patch.slug !== undefined
-        ? this.allocateSlug(asset.kind, folder, desiredSlug, assetId)
-        : asset.slug
+    const nextTitle = patch.title?.trim() || asset.title
+    const titleChanged = nextTitle !== asset.title
+    const folderChanged = folder !== asset.folder
+    // Pass the current title on every content save, so only a real title,
+    // explicit slug, or folder change may move the repository file.
+    const slugNeedsUpdate = patch.slug !== undefined || titleChanged || folderChanged
+    const desiredSlug = patch.slug ?? (titleChanged ? slugify(nextTitle, assetId) : asset.slug)
+    const slug = slugNeedsUpdate
+      ? this.allocateSlug(asset.kind, folder, desiredSlug, assetId)
+      : asset.slug
 
     const tx = this.db.transaction(() => {
       this.db
@@ -403,7 +402,7 @@ export class AssetStore {
           'UPDATE assets SET title = ?, slug = ?, folder = ?, description = ?, sync_policy = ?, source = ?, updated_at = ? WHERE id = ?',
         )
         .run(
-          patch.title?.trim() || asset.title,
+          nextTitle,
           slug,
           folder,
           patch.description ?? asset.description,

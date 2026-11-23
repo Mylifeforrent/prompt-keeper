@@ -39,7 +39,7 @@ export function OperationPanel({
         return (
           <div
             key={operation.operationId}
-            className="pointer-events-auto rounded-xl border border-border bg-card p-3 shadow-popover"
+            className="pointer-events-auto rounded-xl border border-border bg-card p-3 shadow-[var(--shadow-popover)]"
           >
             <div className="flex items-center gap-2">
               <Icon name="refresh" className="h-3.5 w-3.5 animate-spin text-primary" />
@@ -61,7 +61,7 @@ export function OperationPanel({
       {completed.map((event) => (
         <div
           key={event.operationId}
-          className="pointer-events-auto flex items-start gap-2 rounded-xl border border-border bg-card p-3 shadow-popover"
+          className="pointer-events-auto flex items-start gap-2 rounded-xl border border-border bg-card p-3 shadow-[var(--shadow-popover)]"
         >
           <Icon
             name={event.state === 'committed' ? 'check' : 'alert'}

@@ -42,9 +42,9 @@ export function FirstRun({
 }) {
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/80 p-6 backdrop-blur-sm">
-      <div className="w-full max-w-[680px] rounded-2xl border border-border bg-card p-6 shadow-popover">
+      <div className="w-full max-w-[680px] rounded-xl border border-border bg-card p-6 shadow-[var(--shadow-popover)]">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[linear-gradient(140deg,#ff5757_0%,#a1131a_100%)] text-white shadow-[0_0_0_1px_rgb(255_255_255/0.14),0_8px_20px_-10px_rgb(255_87_87/0.6)]">
             <Icon name="sparkles" className="h-5 w-5" />
           </div>
           <div>
@@ -62,7 +62,7 @@ export function FirstRun({
               key={asset.kind}
               type="button"
               onClick={() => onCreate(asset.kind)}
-              className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border p-3 text-left transition-colors hover:border-border-strong hover:bg-muted/50"
+              className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:border-border-strong hover:bg-muted/50"
             >
               <Icon name={asset.icon} className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <span>

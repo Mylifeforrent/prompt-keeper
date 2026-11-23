@@ -14,13 +14,13 @@ type ButtonSize = 'sm' | 'md' | 'icon'
 
 const buttonVariants: Record<ButtonVariant, string> = {
   default:
-    'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 active:bg-primary/95',
+    'bg-action text-action-foreground hover:bg-[var(--action-hover)] active:bg-[var(--action-hover)]',
   secondary: 'bg-muted text-foreground hover:bg-border/60 active:bg-border/70',
   outline:
-    'border border-border bg-card text-foreground shadow-[0_1px_2px_rgb(15_23_42/0.04)] hover:border-border-strong hover:bg-muted/60 active:bg-muted',
+    'border border-border bg-card text-foreground hover:border-border-strong hover:bg-muted/60 active:bg-muted',
   ghost: 'text-foreground hover:bg-muted active:bg-muted/80',
-  danger: 'bg-danger-solid text-white shadow-sm hover:bg-danger-solid/90 active:bg-danger-solid/95',
-  success: 'bg-success-solid text-white shadow-sm hover:bg-success-solid/90 active:bg-success-solid/95',
+  danger: 'bg-danger-solid text-white hover:bg-danger-solid/90 active:bg-danger-solid/95',
+  success: 'bg-success-solid text-white hover:bg-success-solid/90 active:bg-success-solid/95',
 }
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -53,7 +53,7 @@ export function Button({
 }
 
 const fieldBase =
-  'w-full rounded-lg border border-input bg-card text-sm text-foreground shadow-[0_1px_2px_rgb(15_23_42/0.03)] outline-none transition-[border-color,box-shadow,background-color] duration-150 ' +
+  'w-full rounded-lg border border-input bg-card text-sm text-foreground outline-none transition-[border-color,box-shadow,background-color] duration-150 ' +
   'placeholder:text-muted-foreground/80 hover:border-border-strong ' +
   'focus:border-ring focus:ring-2 focus:ring-ring/20 ' +
   'disabled:cursor-not-allowed disabled:bg-muted/60 disabled:opacity-60'
@@ -151,20 +151,12 @@ export function Checkbox({
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
         className={cn(
-          'peer h-4 w-4 shrink-0 cursor-pointer appearance-none rounded-[5px] border border-input bg-card transition-colors',
+          'pk-checkbox peer h-4 w-4 shrink-0 cursor-pointer appearance-none rounded-[5px] border border-input bg-card transition-colors',
           'hover:border-border-strong',
           'checked:border-primary checked:bg-primary',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
           'disabled:cursor-not-allowed',
         )}
-        style={{
-          backgroundImage: checked
-            ? 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3.5 8.5l3 3 6-7%27/%3E%3C/svg%3E")'
-            : undefined,
-          backgroundSize: '13px 13px',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-        }}
       />
       {label && <span className="leading-5">{label}</span>}
     </label>
@@ -199,7 +191,7 @@ export function Badge({
     <span
       title={title}
       className={cn(
-        'inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-[3px] text-[11px] font-medium leading-4',
+        'inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-[5px] px-1.5 py-[3px] text-[10.5px] font-medium leading-4',
         badgeVariants[variant],
         className,
       )}
@@ -213,7 +205,7 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
   return (
     <kbd
       className={cn(
-        'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded border border-border bg-muted px-1 font-sans text-[10px] font-medium leading-none text-muted-foreground',
+        'inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-[var(--keycap-border)] bg-[var(--keycap-bg)] px-1 font-mono text-[9px] font-medium leading-none text-muted-foreground shadow-[var(--keycap-shadow)]',
         className,
       )}
     >
@@ -246,8 +238,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-1 px-6 py-16 text-center">
-      <div className="relative mb-2 flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-card text-muted-foreground shadow-sm">
-        <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary-soft/80 to-transparent" />
+      <div className="relative mb-2 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-muted/60 text-primary">
         <Icon name={icon} className="relative h-5 w-5" />
       </div>
       <p className="text-sm font-medium text-foreground">{title}</p>

@@ -1,0 +1,328 @@
+/* Direction 04 — Supabase: developer white with emerald signal. */
+
+.scheme-supabase {
+  --sans: "Inter", "Circular", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+  --stage-bg: #e9e9e7;
+  --stage-text: #171717;
+  --stage-muted: #707070;
+  --stage-line: #d4d4d4;
+
+  --app-bg: #ffffff;
+  --frame-line: #d4d4d4;
+  --frame-radius: 10px;
+  --frame-shadow: 0 30px 70px -44px rgb(0 0 0 / 0.35);
+
+  --titlebar-bg: #ffffff;
+  --titlebar-line: #ededed;
+  --titlebar-text: #171717;
+  --titlebar-muted: #9a9a9a;
+  --light-1: #f0655a;
+  --light-2: #f2bd4b;
+  --light-3: #4eb763;
+
+  --sidebar-bg: #fafafa;
+  --sidebar-line: #dfdfdf;
+  --main-bg: #ffffff;
+  --topbar-bg: #ffffff;
+  --list-bg: #fafafa;
+  --list-line: #dfdfdf;
+  --detail-bg: #ffffff;
+
+  --surface: #ffffff;
+  --surface-2: #fafafa;
+  --surface-3: #f0f0f0;
+  --text: #171717;
+  --text-2: #404040;
+  --text-3: #707070;
+  --text-4: #9a9a9a;
+  --line: #dfdfdf;
+  --line-soft: #ededed;
+  --line-strong: #c7c7c7;
+
+  --accent: #3ecf8e;
+  --accent-ink: #171717;
+  --accent-soft: #e9fbf3;
+  --accent-text: #177a55;
+  --success: #24b47e;
+  --success-soft: #e9fbf3;
+  --warning: #8a6a00;
+  --warning-soft: #fff8d6;
+  --danger: #d92d0b;
+  --danger-soft: #ffe9e5;
+
+  --active-bg: #ededed;
+  --active-text: #171717;
+  --active-bar: #3ecf8e;
+  --count-bg: #ededed;
+  --active-count-bg: #ffffff;
+  --active-count-text: #171717;
+
+  --nav-radius: 6px;
+  --control-radius: 6px;
+  --card-radius: 8px;
+  --card-radius-sm: 8px;
+  --row-radius: 0px;
+  --tag-radius: 4px;
+  --pill-radius: 999px;
+  --brand-radius: 6px;
+  --row-gap: 0px;
+
+  --input-bg: #fafafa;
+  --kbd-bg: #f5f5f5;
+  --kbd-line: #dfdfdf;
+  --kbd-shadow: none;
+  --tag-bg: #f4f4f4;
+  --tag-text: #404040;
+  --chip-active-bg: #171717;
+  --chip-active-text: #ffffff;
+  --chip-active-line: transparent;
+
+  --row-bg: transparent;
+  --row-line: transparent;
+  --row-active-bg: #ffffff;
+  --row-active-line: transparent;
+  --row-active-shadow: none;
+  --row-icon-bg: #ededed;
+  --row-icon-line: transparent;
+  --row-icon-text: #404040;
+  --row-icon-radius: 4px;
+
+  --editor-bg: #ffffff;
+  --editor-head-bg: #202020;
+  --panel-bg: #ffffff;
+  --code-bg: rgb(62 207 142 / 0.12);
+  --code-line: rgb(62 207 142 / 0.2);
+  --code-text: #7ce7b6;
+
+  --prompt-font: var(--mono);
+  --prompt-size: 11.5px;
+  --prompt-line: 1.75;
+  --prompt-text: #e5e5e5;
+  --prompt-heading-transform: uppercase;
+  --prompt-heading-tracking: 0.04em;
+
+  --title-size: 24px;
+  --title-weight: 500;
+  --title-tracking: -0.03em;
+  --desc-font: var(--sans);
+  --eyebrow-transform: uppercase;
+  --eyebrow-tracking: 0.04em;
+
+  --primary-shadow: none;
+  --brand-shadow: 0 0 0 1px rgb(0 0 0 / 0.06);
+  --card-shadow: none;
+  --toggle-shadow: 0 1px 2px rgb(0 0 0 / 0.07);
+}
+
+.scheme-supabase .brand-mark {
+  background: #3ecf8e;
+  color: #171717;
+}
+
+.scheme-supabase .brand-name {
+  letter-spacing: -0.02em;
+}
+
+.scheme-supabase .nav-item.active svg {
+  color: #177a55;
+}
+
+.scheme-supabase .nav-item .count {
+  font-size: 8.5px;
+}
+
+.scheme-supabase .topbar {
+  background: linear-gradient(#ffffff, #fdfdfd);
+}
+
+.scheme-supabase .search {
+  border-color: #dfdfdf;
+  background: #fafafa;
+}
+
+.scheme-supabase .search .placeholder {
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.scheme-supabase .list-pane {
+  padding-top: 16px;
+}
+
+.scheme-supabase .list-head h2 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.scheme-supabase .filters {
+  margin-bottom: 8px;
+}
+
+.scheme-supabase .chip {
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+}
+
+.scheme-supabase .chip.active {
+  background: #171717;
+  color: #ffffff;
+}
+
+.scheme-supabase .list {
+  border-top: 1px solid #ededed;
+}
+
+.scheme-supabase .row {
+  padding: 10px 8px;
+  border-bottom: 1px solid #ededed;
+}
+
+.scheme-supabase .row:last-child {
+  border-bottom: 0;
+}
+
+.scheme-supabase .row.active {
+  box-shadow: inset 2px 0 0 #3ecf8e;
+}
+
+.scheme-supabase .row-title {
+  font-size: 11.5px;
+}
+
+.scheme-supabase .row-title .ver {
+  background: #f4f4f4;
+  color: #707070;
+}
+
+.scheme-supabase .row-desc {
+  font-size: 9.5px;
+}
+
+.scheme-supabase .row-meta {
+  font-family: var(--mono);
+  font-size: 8px;
+}
+
+.scheme-supabase .row .tag {
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0;
+}
+
+.scheme-supabase .row .tag:nth-child(1) {
+  background: #e9fbf3;
+  color: #177a55;
+}
+
+.scheme-supabase .row-state {
+  border-radius: 3px;
+  font-size: 7.5px;
+}
+
+.scheme-supabase .list-foot {
+  border-color: #dfdfdf;
+  font-family: var(--mono);
+  font-size: 8.5px;
+}
+
+.scheme-supabase .detail-desc {
+  max-width: 570px;
+  font-size: 11.5px;
+}
+
+.scheme-supabase .detail-meta {
+  font-family: var(--mono);
+  font-size: 8.5px;
+}
+
+.scheme-supabase .detail-meta .path {
+  font-size: 8.5px;
+  color: #707070;
+}
+
+.scheme-supabase .detail-meta .tag {
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 7.5px;
+}
+
+.scheme-supabase .detail-meta .tag:nth-of-type(1) {
+  background: #e9fbf3;
+  color: #177a55;
+}
+
+.scheme-supabase .action-row .btn {
+  font-family: var(--mono);
+  font-size: 9.5px;
+}
+
+.scheme-supabase .action-row .btn-primary {
+  font-weight: 600;
+}
+
+.scheme-supabase .editor-card {
+  border-color: #1c1c1c;
+  background: #1c1c1c;
+}
+
+.scheme-supabase .editor-head {
+  border-color: #2e2e2e;
+  background: #202020;
+}
+
+.scheme-supabase .editor-head .file-tab {
+  color: #ffffff;
+}
+
+.scheme-supabase .editor-head .editor-meta {
+  color: #9a9a9a;
+}
+
+.scheme-supabase .editor-head .editor-copy {
+  color: #9a9a9a;
+}
+
+.scheme-supabase .prompt {
+  color: #e5e5e5;
+}
+
+.scheme-supabase .prompt h4 {
+  color: #ffffff;
+  font-family: var(--mono);
+}
+
+.scheme-supabase .prompt li::marker {
+  color: #3ecf8e;
+}
+
+.scheme-supabase .prompt .var {
+  background: rgb(62 207 142 / 0.12);
+  color: #7ce7b6;
+}
+
+.scheme-supabase .panel h3 {
+  color: #9a9a9a;
+  font-family: var(--mono);
+  font-size: 8px;
+}
+
+.scheme-supabase .var-row .name {
+  color: #177a55;
+}
+
+.scheme-supabase .var-row .type {
+  font-size: 7.5px;
+}
+
+.scheme-supabase .target-row {
+  font-size: 9.5px;
+}
+
+.scheme-supabase .tb-status {
+  font-family: var(--mono);
+  font-size: 9px;
+}

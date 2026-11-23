@@ -39,7 +39,7 @@ export function PromptsTabs({ query, createSignal, openAsset, onAssetOpened }: W
             <>
               <Icon name="message" className="h-3.5 w-3.5" />
               <span className="whitespace-nowrap">
-                Local library · Git sync optional · never written to Agent directories
+                Local library · Git sync optional · no auto-writes
               </span>
             </>
           ) : (

@@ -66,6 +66,8 @@ export interface PromptUpdateInput {
   title?: string
   description?: string
   folder?: string
+  /** File stem for `<slug>.prompt.md`; renames the repository file. */
+  slug?: string
   tags?: string[]
   systemPrompt?: string
   userPrompt?: string

@@ -99,9 +99,12 @@ src/renderer/
       Sidebar.tsx
       Topbar.tsx
     shared/
+      AssetRenameDialog.tsx
+      AssetSelectionBar.tsx
       DiffView.tsx
       FolderTree.tsx
       Markdown.tsx
+      MoveToFolderDialog.tsx
       VariableForm.tsx
       VersionHistoryModal.tsx
     ui/
@@ -152,6 +155,7 @@ src/renderer/
     settings/
       SettingsWorkspace.tsx
   lib/
+    assetDrag.ts
     clipboard.ts
     cn.ts
     format.ts
@@ -159,6 +163,7 @@ src/renderer/
     ids.ts
     ipc.ts
     queryKeys.ts
+    useAssetSelection.ts
     viewModels/
       assetStatus.ts
       contract.ts
@@ -176,6 +181,8 @@ Rules:
 - UI primitives have no domain knowledge.
 - Presentation dictionaries and view mappers live in `lib/viewModels`.
 - Shared domain logic comes from `src/shared/domain`, not from a renderer copy.
+- List selection is local UI state owned by `useAssetSelection`; it is not server state and does not enter TanStack Query caches.
+- Drag payloads carry asset IDs and the asset kind only; `FolderTree` validates the kind before calling the workspace move handler.
 - Hooks and styles folders are added only when a module needs them; providers live in `main.tsx` and `App.tsx`, and global styles live in `index.css`.
 
 ## 4. App shell
@@ -425,49 +432,60 @@ Client validation improves responsiveness but never substitutes for main-process
 
 ### 7.1 Tokens
 
-The frozen design prototype defines the visual language. The target keeps the same semantic tokens:
+The Raycast Command Dark direction defines the visual language. [`design.md`](./design.md) is the complete reference; the renderer keeps semantic tokens and maps them through Tailwind v4:
 
 ```css
 :root {
-  --primary: #4f46e5;
-  --primary-soft: #eef0ff;
-  --bg: #f5f6fb;
+  --background: #f7f7f8;
   --card: #ffffff;
-  --border: #e5e8ef;
-  --fg: #0e1525;
-  --muted-fg: #667085;
-  --success: ...;
-  --warning: ...;
-  --danger: ...;
-  --info: ...;
+  --border: #e4e4e7;
+  --foreground: #17181a;
+  --muted-foreground: #6a6b6c;
+  --primary: #0a7cff;
+  --action: #17181a;
+  --action-foreground: #ffffff;
+  --success: #17864a;
+  --warning: #9a6700;
+  --danger: #d92d20;
+  --info: #0a7cff;
 }
 
-[data-theme='dark'] {
-  --bg: #090f1a;
-  --card: #111a2b;
-  --primary: #7d7aff;
-  --border: #22314a;
-  --fg: ...;
-  --muted-fg: ...;
+.dark {
+  --background: #07080a;
+  --card: #0d0d0d;
+  --border: #242728;
+  --foreground: #f4f4f6;
+  --muted-foreground: #9c9c9d;
+  --primary: #57c1ff;
+  --action: #ffffff;
+  --action-foreground: #000000;
+  --success: #59d499;
+  --warning: #ffc533;
+  --danger: #ff6161;
+  --info: #57c1ff;
 }
 ```
 
 Tailwind v4 maps tokens through `@theme`:
 
 ```css
-@theme {
-  --color-background: var(--bg);
+@theme inline {
+  --color-background: var(--background);
   --color-card: var(--card);
   --color-border: var(--border);
-  --color-foreground: var(--fg);
-  --color-muted-foreground: var(--muted-fg);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
 }
 ```
 
 Rules:
 
-- Components use semantic utilities (`bg-card`, `text-muted-foreground`, `border-border`), not raw hex values.
+- Components use semantic utilities (`bg-card`, `text-muted-foreground`, `border-border`, `bg-action`), not raw hex values.
+- `--action` is the single inverted primary action: white on dark, black on light.
+- `--primary` is the blue interaction accent for selection, focus, and small indicators, not a button fill.
 - Status colors have one meaning each: success, warning, danger, info.
 - A status badge always includes text or an icon, not color alone.
 - No parallel color system is introduced for a feature.
@@ -475,21 +493,20 @@ Rules:
 ### 7.2 Typography and density
 
 - Base font size: 13.5 px.
-- Body text: 12-13 px; auxiliary text: 10-11 px; code: 11-12 px.
+- Body text: 12-14 px; auxiliary text: 10-11 px; code: 11-12 px.
 - `font-variant-numeric: tabular-nums` for counts, versions, and timestamps.
 - Line height: 1.45 for body, 1.3 for dense tables.
-- Card radius: 10-12 px; dialog radius: 14-16 px.
+- Card radius: 10-12 px; control radius: 8 px; dialog radius: 12 px.
 - Spacing scale: 4, 6, 8, 10, 14, 16, 20, 24.
 - Avoid oversized marketing typography inside the app.
 
 ### 7.3 Theming
 
-- Theme preference: light, dark, system.
-- The main process knows the persisted preference before creating the window and sets the window background color to avoid a white flash.
-- Preload exposes one bootstrapped theme value synchronously for the first paint. This is the only synchronous IPC read allowed.
-- Theme changes apply by setting `data-theme` on the root element and updating the window background color through a small IPC call.
+- Theme preference: dark, light, system. Dark is the default for new and unset preferences.
+- The main process reads the preference before creating the window, applies the native theme source, and sets the window background color to avoid a flash.
+- Theme changes apply by toggling the `dark` class on the root element and updating the native theme source.
 - System theme changes are observed with `matchMedia` and applied when the preference is `system`.
-- CodeMirror and diff themes derive from the same token values.
+- Diff and code surfaces derive from the same token values.
 
 ### 7.4 Motion
 

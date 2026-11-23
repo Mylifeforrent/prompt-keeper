@@ -267,7 +267,7 @@ export function PromptPlatformTab({
                   key={item.id}
                   type="button"
                   onClick={() => openDetail(item)}
-                  className="group flex cursor-pointer flex-col rounded-xl border border-border bg-card p-4 text-left transition-all duration-150 hover:-translate-y-px hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                  className="group flex cursor-pointer flex-col rounded-xl border border-border bg-card p-4 text-left transition-colors duration-150 hover:border-border-strong hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
                   <div className="flex items-center gap-2">
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/15 bg-primary-soft text-primary">

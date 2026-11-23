@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { DragEvent, MouseEvent } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   ContractActivationMode,
   ContractDetail,
+  ContractListItem,
   ContractQuery,
   ContractScope,
 } from '../../../shared/contracts'
-import { Badge, Button, EmptyState, Select } from '../../components/ui/primitives'
+import { Button, EmptyState, Select } from '../../components/ui/primitives'
 import { ConfirmDialog, Modal } from '../../components/ui/modal'
 import { Tabs } from '../../components/ui/tabs'
 import { Icon } from '../../lib/icons'
@@ -28,7 +30,11 @@ import { ContractResolutionPreview } from './ContractResolutionPreview'
 import { ContractProjections } from './ContractProjections'
 import { GlobalDispatch } from './GlobalDispatch'
 import { FolderTree } from '../../components/shared/FolderTree'
+import { MoveToFolderDialog } from '../../components/shared/MoveToFolderDialog'
+import { AssetRenameDialog } from '../../components/shared/AssetRenameDialog'
 import { VersionHistoryModal } from '../../components/shared/VersionHistoryModal'
+import { clickModifiers, useAssetSelection } from '../../lib/useAssetSelection'
+import { setAssetDragData } from '../../lib/assetDrag'
 import type { WorkspaceProps } from '../../app/navigation'
 
 type InstructionTab = 'library' | 'projections' | 'global'
@@ -56,6 +62,9 @@ export function InstructionsWorkspace({
   const [syncTarget, setSyncTarget] = useState<ContractDetail | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<ContractDetail | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
+  const [moveOpen, setMoveOpen] = useState(false)
+  const [renameTarget, setRenameTarget] = useState<ContractListItem | null>(null)
+  const [dragKind, setDragKind] = useState<'contract' | null>(null)
   const lastCreate = useRef(createSignal.n)
   const openedAsset = useRef<string | null>(null)
 
@@ -120,6 +129,17 @@ export function InstructionsWorkspace({
 
   const items = contractsQuery.data?.items ?? []
   const effectiveSelectedId = selectedId ?? items[0]?.id ?? null
+  const selection = useAssetSelection(items.map((item) => item.id))
+  const selectionFolder = useMemo(() => {
+    const folders = new Set(
+      items.filter((item) => selection.selectedIds.has(item.id)).map((item) => item.folder),
+    )
+    return folders.size === 1 ? [...folders][0] : null
+  }, [items, selection.selectedIds])
+  const folderPaths = useMemo(
+    () => flattenFolderTree(contractsQuery.data?.folders ?? []).map((node) => node.path),
+    [contractsQuery.data?.folders],
+  )
 
   const detailQuery = useQuery({
     queryKey: queryKeys.contracts.detail(effectiveSelectedId ?? ''),
@@ -189,6 +209,72 @@ export function InstructionsWorkspace({
     onError: (error) => toast.error(errorMessage(error)),
   })
 
+  const moveMutation = useMutation({
+    mutationFn: (input: { ids: string[]; folder: string }) => ipc.library.move(input),
+    onSuccess: (result, input) => {
+      invalidateContractViews()
+      void queryClient.invalidateQueries({ queryKey: ['sync'] })
+      selection.clear()
+      setMoveOpen(false)
+      if (result.moved.length > 0) {
+        toast.success(
+          `Moved ${result.moved.length} contract${result.moved.length === 1 ? '' : 's'} to ${
+            input.folder || 'Unfiled'
+          }. Affected projections are stale until re-projected.`,
+        )
+      }
+      if (result.skipped.length > 0) {
+        toast.info(`${result.skipped.length} already in the destination folder.`)
+      }
+      if (result.failed.length > 0) {
+        toast.error(
+          `${result.failed.length} contract${result.failed.length === 1 ? '' : 's'} could not be moved: ${result.failed[0].message}`,
+        )
+      }
+    },
+    onError: (error) => toast.error(`Move failed: ${errorMessage(error)}`),
+  })
+
+  const renameMutation = useMutation({
+    mutationFn: (input: { contract: ContractListItem; title: string; slug: string }) =>
+      ipc.library.rename({
+        id: input.contract.id,
+        title: input.title,
+        slug: input.slug,
+        expectedRevisionId: input.contract.currentRevisionId,
+      }),
+    onSuccess: (result) => {
+      invalidateContractViews()
+      void queryClient.invalidateQueries({ queryKey: ['sync'] })
+      selection.clear()
+      setRenameTarget(null)
+      setSelectedId(result.asset.id)
+      toast.success(
+        `Renamed to "${result.asset.title}". The repository path is now ${result.asset.repoPath}.`,
+      )
+    },
+    onError: (error) => toast.error(`Rename failed: ${errorMessage(error)}`),
+  })
+
+  const handleItemClick = (contract: ContractListItem, event: MouseEvent) => {
+    selection.handleClick(contract.id, clickModifiers(event))
+    setSelectedId(contract.id)
+  }
+
+  const handleItemDragStart = (contract: ContractListItem, event: DragEvent) => {
+    const ids = selection.dragIdsFor(contract.id)
+    if (!selection.selectedIds.has(contract.id)) selection.selectOnly(contract.id)
+    setAssetDragData(event, { ids, kind: 'contract' })
+    setDragKind('contract')
+  }
+
+  const openRename = () => {
+    const target = items.find((item) => selection.selectedIds.has(item.id))
+    if (!target) return
+    renameMutation.reset()
+    setRenameTarget(target)
+  }
+
   const foldersForEdit = useMemo(() => {
     const treeFolders = flattenFolderTree(contractsQuery.data?.folders ?? []).map((node) => node.path)
     const current = editTarget?.folder ? [editTarget.folder] : []
@@ -238,10 +324,8 @@ export function InstructionsWorkspace({
           Resolution preview
         </Button>
         <span className="hidden items-center gap-1.5 text-[11px] text-muted-foreground lg:flex">
-          <Badge variant="outline">One canonical contract per rule</Badge>
-          <span className="whitespace-nowrap">
-            Projection writes are explicit; drift is never overwritten automatically.
-          </span>
+          <Icon name="shield" className="h-3.5 w-3.5" />
+          <span className="whitespace-nowrap">One contract per rule · drift is never overwritten</span>
         </span>
       </div>
 
@@ -257,7 +341,12 @@ export function InstructionsWorkspace({
                   setSelectedId(null)
                 }}
                 totalCount={libraryCount}
-                title="Instruction folders"
+                title="Contract folders"
+                dropKind={dragKind}
+                onDropAssets={(nextFolder, ids) => {
+                  setDragKind(null)
+                  moveMutation.mutate({ ids, folder: nextFolder })
+                }}
               />
             </div>
           </div>
@@ -378,6 +467,18 @@ export function InstructionsWorkspace({
                   contracts={items}
                   selectedId={effectiveSelectedId}
                   onSelect={setSelectedId}
+                  selectedIds={selection.selectedIds}
+                  selectionBusy={moveMutation.isPending || renameMutation.isPending}
+                  onItemClick={handleItemClick}
+                  onItemDragStart={handleItemDragStart}
+                  onItemDragEnd={() => setDragKind(null)}
+                  onSelectAll={selection.selectAll}
+                  onClearSelection={selection.clear}
+                  onRenameSelection={openRename}
+                  onMoveSelection={() => {
+                    moveMutation.reset()
+                    setMoveOpen(true)
+                  }}
                   hasFilter={hasFilter}
                   onClearFilter={clearFilters}
                   onCreate={() => setCreateOpen(true)}
@@ -578,6 +679,38 @@ export function InstructionsWorkspace({
       >
         <ContractResolutionPreview />
       </Modal>
+
+      <MoveToFolderDialog
+        open={moveOpen}
+        count={selection.selectedCount}
+        currentFolder={selectionFolder}
+        folders={folderPaths}
+        pending={moveMutation.isPending}
+        error={moveMutation.isError ? errorMessage(moveMutation.error) : null}
+        onClose={() => {
+          if (moveMutation.isPending) return
+          setMoveOpen(false)
+          moveMutation.reset()
+        }}
+        onMove={(nextFolder) =>
+          moveMutation.mutate({ ids: [...selection.selectedIds], folder: nextFolder })
+        }
+      />
+
+      <AssetRenameDialog
+        open={!!renameTarget}
+        asset={renameTarget}
+        pending={renameMutation.isPending}
+        error={renameMutation.isError ? errorMessage(renameMutation.error) : null}
+        onClose={() => {
+          if (renameMutation.isPending) return
+          setRenameTarget(null)
+          renameMutation.reset()
+        }}
+        onSubmit={(input) => {
+          if (renameTarget) renameMutation.mutate({ contract: renameTarget, ...input })
+        }}
+      />
 
       <ConfirmDialog
         open={!!deleteTarget}

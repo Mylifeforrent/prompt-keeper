@@ -546,6 +546,31 @@ Rules:
 - The first request requires a data disclosure acknowledgement.
 - Response content is rendered as untrusted Markdown.
 
+### 5.17 Library service
+
+Responsibilities:
+
+- Batch move of Prompt, Contract, and Skill assets into one folder.
+- Rename of the display title and repository file stem.
+- Per-item result reporting for list selection and drag-and-drop.
+
+Rules:
+
+- The service delegates to the Prompt, Contract, and Skill update methods; it does not write asset tables or revisions directly.
+- A move validates the destination folder once, then updates each asset with its current revision.
+- Moving to the same folder is skipped and creates no revision.
+- Prompt and Contract moves create a revision so the canonical file records the new folder; a Skill move records the new repository path without rewriting its file set.
+- A rename without `expectedRevisionId` uses the current revision; a stale value returns `REVISION_CONFLICT`.
+- Failures are per item. A missing or invalid asset does not abort remaining items.
+- The service never writes repository files, projections, or Agent directories. Pending sync changes carry the new path until the user pushes.
+
+Operations:
+
+```ts
+move(input): Promise<AssetMoveResult>
+rename(input): Promise<AssetRenameResult>
+```
+
 ## 6. Data model
 
 ### 6.1 Conventions

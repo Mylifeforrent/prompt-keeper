@@ -16,9 +16,10 @@ This document is descriptive. It does not change the binding requirements in the
 - Fixed sidebar for Prompts, Agent Instructions, Skills, MCP, Sync, and Settings.
 - Segmented sub-tabs in every workspace.
 - Global search across all four asset types with grouped results, local FTS, and sanitized snippets.
-- Light, dark, and system theme with persistence and immediate application.
+- Command Dark by default, with light and system themes available, persisted, and applied immediately.
 - Toasts, confirmation dialogs, empty/loading/error states, and a first-run welcome panel.
 - Keyboard shortcuts: `/` focuses search, `N` opens the current asset type's create flow, `Esc` closes overlays.
+- File-manager selection in Prompt, Instruction, and Skill lists: plain, Cmd/Ctrl, and Shift selection; selection bar; drag-to-folder; Move-to dialog; repository-file rename with path preview and per-item results.
 - Window state persistence with display-bounds checking and a single-instance lock.
 
 ### Prompts
@@ -143,8 +144,8 @@ This document is descriptive. It does not change the binding requirements in the
 | Level | Covered |
 | --- | --- |
 | Unit | Folder normalization, path safety, slug generation, folder trees; Prompt/Contract/MCP serialization and parsing; variable rendering; credential scanning and masking; managed blocks; target resolution and compatibility; diff helpers. |
-| Integration | SQLite schema, blob store, revision creation, materialized library, FTS indexing, soft delete and restore; full Git connect, push, fetch, review, pull, conflict, and take-remote flow against local bare repositories. |
-| End-to-end | Electron launch, first-run panel, Prompt create/copy, Contract create, Skill create, MCP create, global search, Settings data locations. |
+| Integration | SQLite schema, blob store, revision creation, materialized library, FTS indexing, soft delete and restore; library move/rename per-item results, skipped items, slug preservation, and revision conflicts; full Git connect, push, fetch, review, pull, conflict, and take-remote flow against local bare repositories. |
+| End-to-end | Electron launch, first-run panel, Prompt create/copy, multi-select move, drag-to-folder, Prompt/Contract/Skill rename, Contract create, Skill create, MCP create, global search, Settings data locations. |
 | Manual smoke | All workspaces and sub-tabs clicked through with no renderer errors; projection drift, dispatch drift, symlink install, stale sync, remove, MCP JSON/JSONC/TOML apply, backup, and credential-blocking flows exercised through real IPC. |
 
 ## 5. Verification record
@@ -154,11 +155,11 @@ Commands run on macOS with Node 24, Electron 38.4.0, and Better SQLite 12.11.1:
 ```bash
 npm run build       # tsc --noEmit + electron-vite main/preload/renderer builds
 npm test            # Vitest in Electron's Node runtime
-npm run test:e2e    # Playwright Electron, 8 tests
+npm run test:e2e    # Playwright Electron, 12 tests
 npm run package:portable  # macOS zips (arm64 + x64) and Windows portable exe (x64)
 ```
 
-Results: build passed; 31 unit and integration tests passed; 8 end-to-end tests passed; the English-only language scan returned no files. Portable packages were produced for macOS arm64, macOS x64, and Windows x64; both macOS bundles pass strict ad-hoc signature verification, and every package contains a native module matching its target platform. `npm audit --omit=dev` reports 0 vulnerabilities in production dependencies. Build-only tooling still reports advisories in its own dependency tree; those packages are not shipped in the application.
+Results: build passed; 38 unit and integration tests passed; 12 end-to-end tests passed; the English-only language scan returned no files. Portable packages were produced for macOS arm64, macOS x64, and Windows x64; both macOS bundles pass strict ad-hoc signature verification, and every package contains a native module matching its target platform. `npm audit --omit=dev` reports 0 vulnerabilities in production dependencies. Build-only tooling still reports advisories in its own dependency tree; those packages are not shipped in the application.
 
 The native module must be rebuilt after an Electron upgrade:
 

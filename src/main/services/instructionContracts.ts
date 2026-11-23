@@ -864,6 +864,12 @@ export function createContractService(ctx: AppContext): ContractService {
       const title = input.title !== undefined ? asText(input.title).trim() : current.asset.title
       const description = input.description !== undefined ? asText(input.description).trim() : current.asset.description
       const folder = input.folder !== undefined ? normalizeFolderInput(asText(input.folder)) : current.asset.folder
+      const slugInput = input.slug !== undefined ? asText(input.slug).trim() : undefined
+      if (input.slug !== undefined && !slugInput) {
+        throw validationError('The file name cannot be empty.', [
+          { path: 'slug', message: 'Enter a file name.' },
+        ])
+      }
       const tags = input.tags !== undefined ? sanitizeTags(input.tags) : ctx.assets.tags(current.asset.id)
       const body = input.body !== undefined ? asText(input.body).trim() : current.body
       const scope = input.scope !== undefined ? normalizeScope(input.scope) : current.scope
@@ -896,7 +902,13 @@ export function createContractService(ctx: AppContext): ContractService {
         })
       }
 
-      const asset = ctx.assets.setMetadata(current.asset.id, { title, description, folder, tags })
+      const asset = ctx.assets.setMetadata(current.asset.id, {
+        title,
+        description,
+        folder,
+        tags,
+        ...(slugInput !== undefined ? { slug: slugInput } : {}),
+      })
       const content = serializeContractFile({
         id: asset.id,
         title,

@@ -67,6 +67,10 @@ export const CHANNELS = {
     updatePath: 'globalTargets:updatePath',
     restoreDefault: 'globalTargets:restoreDefault',
   },
+  library: {
+    move: 'library:move',
+    rename: 'library:rename',
+  },
   skills: {
     list: 'skills:list',
     get: 'skills:get',
@@ -167,6 +171,7 @@ export type ChannelMethodPath =
   | `projections.${keyof typeof CHANNELS.projections}`
   | `globalProjections.${keyof typeof CHANNELS.globalProjections}`
   | `globalTargets.${keyof typeof CHANNELS.globalTargets}`
+  | `library.${keyof typeof CHANNELS.library}`
   | `skills.${keyof typeof CHANNELS.skills}`
   | `mcp.${keyof typeof CHANNELS.mcp}`
   | `sync.${keyof typeof CHANNELS.sync}`

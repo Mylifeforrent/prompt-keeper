@@ -35,7 +35,7 @@ export function McpTabs({ query, createSignal, openAsset, onAssetOpened }: Works
         <span className="ml-auto hidden items-center gap-1.5 text-[11px] text-muted-foreground lg:flex">
           <Icon name="shield" className="h-3.5 w-3.5" />
           <span className="whitespace-nowrap">
-            Repository files hold placeholders only · credentials stay encrypted locally
+            Placeholders in Git · credentials stay local
           </span>
         </span>
       </div>

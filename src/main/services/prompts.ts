@@ -552,6 +552,12 @@ export function createPromptService(ctx: AppContext): PromptService {
       const title = input.title !== undefined ? asText(input.title).trim() : current.asset.title
       const description = input.description !== undefined ? asText(input.description).trim() : current.asset.description
       const folder = input.folder !== undefined ? normalizeFolderInput(asText(input.folder)) : current.asset.folder
+      const slugInput = input.slug !== undefined ? asText(input.slug).trim() : undefined
+      if (input.slug !== undefined && !slugInput) {
+        throw validationError('The file name cannot be empty.', [
+          { path: 'slug', message: 'Enter a file name.' },
+        ])
+      }
       const tags = input.tags !== undefined ? sanitizeTags(input.tags) : ctx.assets.tags(current.asset.id)
       const systemPrompt = input.systemPrompt !== undefined ? asText(input.systemPrompt).trim() : current.systemPrompt
       const userPrompt = input.userPrompt !== undefined ? asText(input.userPrompt).trim() : current.userPrompt
@@ -574,7 +580,13 @@ export function createPromptService(ctx: AppContext): PromptService {
         })
       }
 
-      const asset = ctx.assets.setMetadata(current.asset.id, { title, description, folder, tags })
+      const asset = ctx.assets.setMetadata(current.asset.id, {
+        title,
+        description,
+        folder,
+        tags,
+        ...(slugInput !== undefined ? { slug: slugInput } : {}),
+      })
       const content = serializeModel(asset, title, description, folder, tags, systemPrompt, userPrompt, variables)
       ctx.assets.addRevision(
         asset.id,

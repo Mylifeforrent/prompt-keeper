@@ -330,7 +330,7 @@ export function ContractDetail({
           </div>
           <Markdown
             text={contract.body}
-            className="rounded-lg border border-border bg-card px-3.5 py-3 text-[13px] shadow-sm"
+            className="rounded-lg border border-border bg-card px-3.5 py-3 text-[13px]"
           />
         </section>
 

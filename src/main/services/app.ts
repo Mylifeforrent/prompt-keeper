@@ -60,8 +60,8 @@ export function isDensity(value: unknown): value is Density {
 }
 
 export function readThemePreference(ctx: AppContext): ThemeMode {
-  const stored = setting<unknown>(ctx, THEME_SETTING_KEY, 'system')
-  return isThemeMode(stored) ? stored : 'system'
+  const stored = setting<unknown>(ctx, THEME_SETTING_KEY, 'dark')
+  return isThemeMode(stored) ? stored : 'dark'
 }
 
 export function readDensityPreference(ctx: AppContext): Density {

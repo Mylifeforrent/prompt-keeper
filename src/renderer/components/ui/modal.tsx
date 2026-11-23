@@ -58,7 +58,7 @@ export function Modal({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          'animate-scale-in relative flex max-h-[85vh] w-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[var(--shadow-float)] outline-none',
+          'animate-scale-in relative flex max-h-[85vh] w-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-[var(--shadow-float)] outline-none',
           width,
         )}
       >
@@ -84,7 +84,7 @@ export function Modal({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-2 border-t border-border bg-muted/25 px-5 py-3">
+          <div className="flex items-center justify-end gap-2 border-t border-border bg-muted/40 px-5 py-3">
             {footer}
           </div>
         )}

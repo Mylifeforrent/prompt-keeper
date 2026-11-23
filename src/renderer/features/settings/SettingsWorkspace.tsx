@@ -212,8 +212,8 @@ export function SettingsWorkspace() {
 }
 
 const THEMES: Array<{ value: ThemeMode; label: string; description: string; icon: IconName }> = [
-  { value: 'light', label: 'Light', description: 'Always use the light theme.', icon: 'sun' },
-  { value: 'dark', label: 'Dark', description: 'Always use the dark theme.', icon: 'moon' },
+  { value: 'dark', label: 'Dark', description: 'Command Dark. The canonical Prompt Keeper look.', icon: 'moon' },
+  { value: 'light', label: 'Light', description: 'High-contrast light variant of the same system.', icon: 'sun' },
   { value: 'system', label: 'System', description: 'Follow the OS appearance automatically.', icon: 'refresh' },
 ]
 
@@ -236,7 +236,7 @@ function AppearanceSection({
       id="appearance"
       icon="sun"
       title="Appearance"
-      description="Theme and density save immediately and persist on this machine."
+      description="Command Dark is the default. Theme and density save immediately and persist on this machine."
     >
       <div className="grid gap-2 sm:grid-cols-3">
         {THEMES.map((theme) => {

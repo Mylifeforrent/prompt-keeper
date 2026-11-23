@@ -167,6 +167,9 @@ export function registerIpc(options: HandlerOptions): void {
     [CHANNELS.globalTargets.restoreDefault]: (p) =>
       services.projections.restoreGlobalDefault({ targetId: str(p, 'targetId') }),
 
+    [CHANNELS.library.move]: (p) => services.library.move(input(p)),
+    [CHANNELS.library.rename]: (p) => services.library.rename(input(p)),
+
     [CHANNELS.skills.list]: (p) => services.skills.list(input(p)),
     [CHANNELS.skills.get]: (p) => services.skills.get(idArg(p)),
     [CHANNELS.skills.versions]: (p) => services.skills.versions(idArg(p)),

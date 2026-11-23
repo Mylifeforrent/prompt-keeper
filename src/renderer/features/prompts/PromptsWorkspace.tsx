@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { DragEvent, MouseEvent } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   PromptDetail as PromptDetailDto,
   PromptFolderQuery,
+  PromptListItem,
   PromptQuery,
 } from '../../../shared/contracts'
 import type { WorkspaceProps } from '../../app/navigation'
@@ -14,8 +16,12 @@ import { errorMessage, ipc } from '../../lib/ipc'
 import { queryKeys } from '../../lib/queryKeys'
 import { useToast } from '../../components/ui/toast'
 import { FolderTree } from '../../components/shared/FolderTree'
+import { MoveToFolderDialog } from '../../components/shared/MoveToFolderDialog'
+import { AssetRenameDialog } from '../../components/shared/AssetRenameDialog'
 import { VariableFormModal } from '../../components/shared/VariableForm'
 import { VersionHistoryModal } from '../../components/shared/VersionHistoryModal'
+import { clickModifiers, useAssetSelection } from '../../lib/useAssetSelection'
+import { setAssetDragData } from '../../lib/assetDrag'
 import { PromptList } from './PromptList'
 import { PromptDetail } from './PromptDetail'
 import { PromptEditModal } from './PromptEditModal'
@@ -51,6 +57,9 @@ export function PromptsWorkspace({ query, createSignal, openAsset, onAssetOpened
   const [page, setPage] = useState(0)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [mobileDetail, setMobileDetail] = useState(false)
+  const [moveOpen, setMoveOpen] = useState(false)
+  const [renameTarget, setRenameTarget] = useState<PromptListItem | null>(null)
+  const [dragKind, setDragKind] = useState<'prompt' | null>(null)
 
   const [editing, setEditing] = useState<{ open: boolean; prompt: PromptDetailDto | null }>({
     open: false,
@@ -130,6 +139,13 @@ export function PromptsWorkspace({ query, createSignal, openAsset, onAssetOpened
 
   const totalCount = scopeQuery.data?.total ?? listQuery.data?.total ?? 0
   const items = listQuery.data?.items ?? []
+  const selection = useAssetSelection(items.map((item) => item.id))
+  const selectionFolder = useMemo(() => {
+    const folders = new Set(
+      items.filter((item) => selection.selectedIds.has(item.id)).map((item) => item.folder),
+    )
+    return folders.size === 1 ? [...folders][0] : null
+  }, [items, selection.selectedIds])
   const folderOptions = useMemo(
     () => folderOptionsFromTree(foldersQuery.data ?? []),
     [foldersQuery.data],
@@ -275,6 +291,73 @@ export function PromptsWorkspace({ query, createSignal, openAsset, onAssetOpened
     onError: (error) => toast.error(`Restore failed: ${errorMessage(error)}`),
   })
 
+  const moveMutation = useMutation({
+    mutationFn: (input: { ids: string[]; folder: string }) => ipc.library.move(input),
+    onSuccess: (result, input) => {
+      invalidatePrompts()
+      void queryClient.invalidateQueries({ queryKey: ['sync'] })
+      selection.clear()
+      setMoveOpen(false)
+      if (result.moved.length > 0) {
+        toast.success(
+          `Moved ${result.moved.length} Prompt${result.moved.length === 1 ? '' : 's'} to ${
+            input.folder || 'Unfiled'
+          }. Pending sync changes use the new path.`,
+        )
+      }
+      if (result.skipped.length > 0) {
+        toast.info(`${result.skipped.length} already in the destination folder.`)
+      }
+      if (result.failed.length > 0) {
+        toast.error(
+          `${result.failed.length} Prompt${result.failed.length === 1 ? '' : 's'} could not be moved: ${result.failed[0].message}`,
+        )
+      }
+    },
+    onError: (error) => toast.error(`Move failed: ${errorMessage(error)}`),
+  })
+
+  const renameMutation = useMutation({
+    mutationFn: (input: { prompt: PromptListItem; title: string; slug: string }) =>
+      ipc.library.rename({
+        id: input.prompt.id,
+        title: input.title,
+        slug: input.slug,
+        expectedRevisionId: input.prompt.currentRevisionId,
+      }),
+    onSuccess: (result) => {
+      invalidatePrompts()
+      void queryClient.invalidateQueries({ queryKey: ['sync'] })
+      selection.clear()
+      setRenameTarget(null)
+      setSelectedId(result.asset.id)
+      toast.success(
+        `Renamed to "${result.asset.title}". The repository path is now ${result.asset.repoPath}.`,
+      )
+    },
+    onError: (error) => toast.error(`Rename failed: ${errorMessage(error)}`),
+  })
+
+  const handleItemClick = (item: PromptListItem, event: MouseEvent) => {
+    selection.handleClick(item.id, clickModifiers(event))
+    setSelectedId(item.id)
+    setMobileDetail(true)
+  }
+
+  const handleItemDragStart = (item: PromptListItem, event: DragEvent) => {
+    const ids = selection.dragIdsFor(item.id)
+    if (!selection.selectedIds.has(item.id)) selection.selectOnly(item.id)
+    setAssetDragData(event, { ids, kind: 'prompt' })
+    setDragKind('prompt')
+  }
+
+  const openRename = () => {
+    const target = items.find((item) => selection.selectedIds.has(item.id))
+    if (!target) return
+    renameMutation.reset()
+    setRenameTarget(target)
+  }
+
   const clearFilters = () => {
     setTagFilter([])
     setFavoriteOnly(false)
@@ -315,6 +398,11 @@ export function PromptsWorkspace({ query, createSignal, openAsset, onAssetOpened
           }}
           totalCount={totalCount}
           title="Prompt folders"
+          dropKind={dragKind}
+          onDropAssets={(folder, ids) => {
+            setDragKind(null)
+            moveMutation.mutate({ ids, folder })
+          }}
         />
       </aside>
 
@@ -382,6 +470,18 @@ export function PromptsWorkspace({ query, createSignal, openAsset, onAssetOpened
             onSelect={(id) => {
               setSelectedId(id)
               setMobileDetail(true)
+            }}
+            selectedIds={selection.selectedIds}
+            selectionBusy={moveMutation.isPending || renameMutation.isPending}
+            onItemClick={handleItemClick}
+            onItemDragStart={handleItemDragStart}
+            onItemDragEnd={() => setDragKind(null)}
+            onSelectAll={selection.selectAll}
+            onClearSelection={selection.clear}
+            onRenameSelection={openRename}
+            onMoveSelection={() => {
+              moveMutation.reset()
+              setMoveOpen(true)
             }}
             hasFilter={hasFilter}
             onClearFilters={clearFilters}
@@ -496,6 +596,38 @@ export function PromptsWorkspace({ query, createSignal, openAsset, onAssetOpened
       )}
 
       {testPrompt && <AiTestDrawer prompt={testPrompt} onClose={() => setTestPrompt(null)} />}
+
+      <MoveToFolderDialog
+        open={moveOpen}
+        count={selection.selectedCount}
+        currentFolder={selectionFolder}
+        folders={folderOptions}
+        pending={moveMutation.isPending}
+        error={moveMutation.isError ? errorMessage(moveMutation.error) : null}
+        onClose={() => {
+          if (moveMutation.isPending) return
+          setMoveOpen(false)
+          moveMutation.reset()
+        }}
+        onMove={(folder) =>
+          moveMutation.mutate({ ids: [...selection.selectedIds], folder })
+        }
+      />
+
+      <AssetRenameDialog
+        open={!!renameTarget}
+        asset={renameTarget}
+        pending={renameMutation.isPending}
+        error={renameMutation.isError ? errorMessage(renameMutation.error) : null}
+        onClose={() => {
+          if (renameMutation.isPending) return
+          setRenameTarget(null)
+          renameMutation.reset()
+        }}
+        onSubmit={(input) => {
+          if (renameTarget) renameMutation.mutate({ prompt: renameTarget, ...input })
+        }}
+      />
 
       <ConfirmDialog
         open={!!deleteTarget}

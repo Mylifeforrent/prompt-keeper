@@ -39,9 +39,9 @@ const CURRENT_THEME_LABEL: Record<ThemeMode, string> = {
 }
 
 const NEXT_THEME: Record<ThemeMode, { mode: ThemeMode; label: string; icon: IconName }> = {
-  system: { mode: 'light', label: 'Switch to light theme', icon: 'sun' },
-  light: { mode: 'dark', label: 'Switch to dark theme', icon: 'moon' },
-  dark: { mode: 'system', label: 'Switch to system theme', icon: 'refresh' },
+  system: { mode: 'dark', label: 'Switch to dark theme', icon: 'moon' },
+  dark: { mode: 'light', label: 'Switch to light theme', icon: 'sun' },
+  light: { mode: 'system', label: 'Switch to system theme', icon: 'refresh' },
 }
 
 export interface TopbarProps {
@@ -122,7 +122,7 @@ export const Topbar = forwardRef<HTMLInputElement, TopbarProps>(function Topbar(
   }, {})
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card/80 px-4 backdrop-blur-sm lg:gap-3 lg:px-5">
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/90 px-4 backdrop-blur-sm lg:gap-3 lg:px-5">
       <div className="min-w-0 shrink-0">
         <h1 className="truncate text-[15px] font-semibold leading-5 tracking-tight">{TITLES[page]}</h1>
         <p className="hidden text-[11px] leading-4 text-muted-foreground xl:block">{SUBTITLES[page]}</p>
@@ -148,14 +148,14 @@ export const Topbar = forwardRef<HTMLInputElement, TopbarProps>(function Topbar(
           }}
           aria-label="Global search"
           placeholder="Search all assets…"
-          className="h-9 bg-muted/50 pl-9 pr-11 hover:bg-card focus:bg-card"
+          className="h-9 bg-card pl-9 pr-11 hover:border-border-strong hover:bg-card focus:bg-card"
         />
         <Kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 md:inline-flex">
           /
         </Kbd>
 
         {open && query.trim().length >= 2 && (
-          <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 max-h-[400px] overflow-auto rounded-xl border border-border bg-card p-1.5 shadow-popover">
+          <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 max-h-[400px] overflow-auto rounded-xl border border-border bg-card p-1.5 shadow-[var(--shadow-popover)]">
             {searching && (
               <div className="px-3 py-2 text-xs text-muted-foreground">Searching the local index…</div>
             )}
@@ -206,7 +206,7 @@ export const Topbar = forwardRef<HTMLInputElement, TopbarProps>(function Topbar(
         onClick={() => onNavigate('sync')}
         title={repo ? `Repository ${repo.url} · open Sync Center` : 'No repository connected · open Sync Center'}
         className={cn(
-          'hidden h-9 max-w-[260px] shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card/60 px-2.5 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:bg-muted/60 hover:text-foreground xl:flex',
+          'hidden h-9 max-w-[260px] shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:bg-muted/60 hover:text-foreground xl:flex',
         )}
       >
         <span

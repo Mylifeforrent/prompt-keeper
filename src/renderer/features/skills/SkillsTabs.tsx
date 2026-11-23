@@ -40,7 +40,7 @@ export function SkillsTabs({ query, createSignal, openAsset, onAssetOpened }: Wo
         <span className="ml-auto hidden items-center gap-1.5 text-[11px] text-muted-foreground lg:flex">
           <Icon name="layers" className="h-3.5 w-3.5" />
           <span className="whitespace-nowrap">
-            SKILL.md + supporting files · symlink or copy install · scripts never run
+            SKILL.md · symlink or copy · scripts never run
           </span>
         </span>
       </div>

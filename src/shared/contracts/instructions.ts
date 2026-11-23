@@ -108,6 +108,8 @@ export interface ContractUpdateInput {
   description?: string
   body?: string
   folder?: string
+  /** File stem for `<slug>.contract.md`; renames the repository file. */
+  slug?: string
   scope?: ContractScope
   pathPrefix?: string | null
   activation?: ContractActivation

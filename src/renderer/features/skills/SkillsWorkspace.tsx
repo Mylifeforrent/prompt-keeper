@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { DragEvent, MouseEvent } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   SkillDetail,
   SkillImportPreview,
@@ -12,8 +13,13 @@ import type {
 import { flattenFolderTree } from '../../../shared/domain/folders'
 import { Badge, Button, Checkbox, EmptyState, Input, Select, Spinner } from '../../components/ui/primitives'
 import { ConfirmDialog, Modal } from '../../components/ui/modal'
+import { AssetSelectionBar } from '../../components/shared/AssetSelectionBar'
 import { FolderTree } from '../../components/shared/FolderTree'
+import { MoveToFolderDialog } from '../../components/shared/MoveToFolderDialog'
+import { AssetRenameDialog } from '../../components/shared/AssetRenameDialog'
 import { VersionHistoryModal } from '../../components/shared/VersionHistoryModal'
+import { clickModifiers, useAssetSelection } from '../../lib/useAssetSelection'
+import { setAssetDragData } from '../../lib/assetDrag'
 import { useToast } from '../../components/ui/toast'
 import { Icon } from '../../lib/icons'
 import { errorMessage, ipc } from '../../lib/ipc'
@@ -69,6 +75,9 @@ export function SkillsWorkspace({
   const [editing, setEditing] = useState<SkillDetail | null>(null)
   const [deleting, setDeleting] = useState<SkillDetail | null>(null)
   const [versionsOf, setVersionsOf] = useState<SkillDetail | null>(null)
+  const [moveOpen, setMoveOpen] = useState(false)
+  const [renameTarget, setRenameTarget] = useState<SkillListItem | null>(null)
+  const [dragKind, setDragKind] = useState<'skill' | null>(null)
 
   const effectiveSearch = search.trim() || query.trim()
 
@@ -90,6 +99,13 @@ export function SkillsWorkspace({
 
   const items = useMemo(() => listQuery.data?.items ?? [], [listQuery.data])
   const total = listQuery.data?.total ?? 0
+  const selection = useAssetSelection(items.map((item) => item.id))
+  const selectionFolder = useMemo(() => {
+    const values = new Set(
+      items.filter((item) => selection.selectedIds.has(item.id)).map((item) => item.folder),
+    )
+    return values.size === 1 ? [...values][0] : null
+  }, [items, selection.selectedIds])
   const folders = useMemo(() => listQuery.data?.folders ?? [], [listQuery.data])
   const folderPaths = useMemo(
     () => flattenFolderTree(folders).map((node) => node.path),
@@ -162,6 +178,76 @@ export function SkillsWorkspace({
     }
   }
 
+  const moveMutation = useMutation({
+    mutationFn: (input: { ids: string[]; folder: string }) => ipc.library.move(input),
+    onSuccess: (result, input) => {
+      void queryClient.invalidateQueries({ queryKey: ['skills'] })
+      void queryClient.invalidateQueries({ queryKey: ['dispatch'] })
+      void queryClient.invalidateQueries({ queryKey: ['search'] })
+      void queryClient.invalidateQueries({ queryKey: ['sync'] })
+      selection.clear()
+      setMoveOpen(false)
+      if (result.moved.length > 0) {
+        toast.success(
+          `Moved ${result.moved.length} Skill${result.moved.length === 1 ? '' : 's'} to ${
+            input.folder || 'Unfiled'
+          }. Pending sync changes use the new path.`,
+        )
+      }
+      if (result.skipped.length > 0) {
+        toast.info(`${result.skipped.length} already in the destination folder.`)
+      }
+      if (result.failed.length > 0) {
+        toast.error(
+          `${result.failed.length} Skill${result.failed.length === 1 ? '' : 's'} could not be moved: ${result.failed[0].message}`,
+        )
+      }
+    },
+    onError: (error) => toast.error(`Move failed: ${errorMessage(error)}`),
+  })
+
+  const renameMutation = useMutation({
+    mutationFn: (input: { skill: SkillListItem; title: string; slug: string }) =>
+      ipc.library.rename({
+        id: input.skill.id,
+        title: input.title,
+        slug: input.slug,
+        expectedRevisionId: input.skill.currentRevisionId,
+      }),
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({ queryKey: ['skills'] })
+      void queryClient.invalidateQueries({ queryKey: ['dispatch'] })
+      void queryClient.invalidateQueries({ queryKey: ['search'] })
+      void queryClient.invalidateQueries({ queryKey: ['sync'] })
+      selection.clear()
+      setRenameTarget(null)
+      setSelectedId(result.asset.id)
+      toast.success(
+        `Renamed to "${result.asset.title}". The repository path is now ${result.asset.repoPath}.`,
+      )
+    },
+    onError: (error) => toast.error(`Rename failed: ${errorMessage(error)}`),
+  })
+
+  const handleItemClick = (item: SkillListItem, event: MouseEvent) => {
+    selection.handleClick(item.id, clickModifiers(event))
+    setSelectedId(item.id)
+  }
+
+  const handleItemDragStart = (item: SkillListItem, event: DragEvent) => {
+    const ids = selection.dragIdsFor(item.id)
+    if (!selection.selectedIds.has(item.id)) selection.selectOnly(item.id)
+    setAssetDragData(event, { ids, kind: 'skill' })
+    setDragKind('skill')
+  }
+
+  const openRename = () => {
+    const target = items.find((item) => selection.selectedIds.has(item.id))
+    if (!target) return
+    renameMutation.reset()
+    setRenameTarget(target)
+  }
+
   return (
     <div className="flex h-full min-h-0">
       <div className="hidden w-[190px] shrink-0 border-r border-border bg-card/40 xl:flex xl:flex-col">
@@ -171,6 +257,11 @@ export function SkillsWorkspace({
           onSelect={setFolder}
           totalCount={total}
           title="Skill folders"
+          dropKind={dragKind}
+          onDropAssets={(nextFolder, ids) => {
+            setDragKind(null)
+            moveMutation.mutate({ ids, folder: nextFolder })
+          }}
         />
       </div>
 
@@ -190,7 +281,7 @@ export function SkillsWorkspace({
                 className="h-8 pl-8 text-xs"
               />
             </div>
-            <Button size="sm" onClick={() => setCreating(true)} title="New Skill (shortcut N)">
+            <Button size="sm" variant="outline" onClick={() => setCreating(true)} title="New Skill (shortcut N)">
               <Icon name="plus" className="h-3.5 w-3.5" />
               New
             </Button>
@@ -244,6 +335,20 @@ export function SkillsWorkspace({
           </div>
         </div>
 
+        <AssetSelectionBar
+          selectedCount={selection.selectedCount}
+          totalCount={items.length}
+          canRename={selection.selectedCount === 1}
+          busy={moveMutation.isPending || renameMutation.isPending}
+          onSelectAll={selection.selectAll}
+          onClear={selection.clear}
+          onRename={openRename}
+          onMove={() => {
+            moveMutation.reset()
+            setMoveOpen(true)
+          }}
+        />
+
         <div className="min-h-0 flex-1 overflow-y-auto">
           {listQuery.isLoading && (
             <div className="flex items-center gap-2 px-4 py-8 text-xs text-muted-foreground">
@@ -291,7 +396,10 @@ export function SkillsWorkspace({
               key={item.id}
               item={item}
               active={item.id === selectedId}
-              onSelect={() => setSelectedId(item.id)}
+              selected={selection.selectedIds.has(item.id)}
+              onClick={(event) => handleItemClick(item, event)}
+              onDragStart={(event) => handleItemDragStart(item, event)}
+              onDragEnd={() => setDragKind(null)}
             />
           ))}
         </div>
@@ -350,6 +458,38 @@ export function SkillsWorkspace({
 
       {versionsOf && <SkillVersionsModal skill={versionsOf} onClose={() => setVersionsOf(null)} />}
 
+      <MoveToFolderDialog
+        open={moveOpen}
+        count={selection.selectedCount}
+        currentFolder={selectionFolder}
+        folders={folderPaths}
+        pending={moveMutation.isPending}
+        error={moveMutation.isError ? errorMessage(moveMutation.error) : null}
+        onClose={() => {
+          if (moveMutation.isPending) return
+          setMoveOpen(false)
+          moveMutation.reset()
+        }}
+        onMove={(nextFolder) =>
+          moveMutation.mutate({ ids: [...selection.selectedIds], folder: nextFolder })
+        }
+      />
+
+      <AssetRenameDialog
+        open={!!renameTarget}
+        asset={renameTarget}
+        pending={renameMutation.isPending}
+        error={renameMutation.isError ? errorMessage(renameMutation.error) : null}
+        onClose={() => {
+          if (renameMutation.isPending) return
+          setRenameTarget(null)
+          renameMutation.reset()
+        }}
+        onSubmit={(input) => {
+          if (renameTarget) renameMutation.mutate({ skill: renameTarget, ...input })
+        }}
+      />
+
       <ConfirmDialog
         open={!!deleting}
         onClose={() => setDeleting(null)}
@@ -376,27 +516,43 @@ export function SkillsWorkspace({
 function SkillRow({
   item,
   active,
-  onSelect,
+  selected,
+  onClick,
+  onDragStart,
+  onDragEnd,
 }: {
   item: SkillListItem
   active: boolean
-  onSelect: () => void
+  selected: boolean
+  onClick: (event: MouseEvent) => void
+  onDragStart: (event: DragEvent) => void
+  onDragEnd: () => void
 }) {
   const sourceMeta = skillSourceMeta(item.source)
   const syncMeta = syncStateMeta(item.syncState)
   return (
     <button
       type="button"
-      onClick={onSelect}
+      draggable
+      onClick={onClick}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      aria-selected={selected}
       className={cn(
         'block w-full cursor-pointer border-b border-border/60 px-3.5 py-2.5 text-left transition-colors',
         active ? 'bg-primary-soft/40 shadow-[inset_2px_0_0_var(--primary)]' : 'hover:bg-muted/50',
+        selected && 'bg-primary-soft/50 shadow-[inset_2px_0_0_var(--primary)]',
       )}
     >
       <div className="flex items-center gap-2">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted/70 text-sm">
           {item.icon || item.title.slice(0, 1).toUpperCase()}
         </span>
+        {selected && (
+          <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary text-white">
+            <Icon name="check" className="h-2.5 w-2.5" strokeWidth={3} />
+          </span>
+        )}
         <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium">{item.title}</span>
         <Badge variant="secondary" className="shrink-0 font-normal">
           v{item.versionLabel}

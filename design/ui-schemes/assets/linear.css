@@ -1,0 +1,181 @@
+/* Direction 01 — Linear: midnight precision instrument. */
+
+.scheme-linear {
+  --sans: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "Berkeley Mono", "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+
+  --stage-bg: #050506;
+  --stage-text: #e5e5e6;
+  --stage-muted: #8a8f98;
+  --stage-line: #23252a;
+
+  --app-bg: #08090a;
+  --frame-line: #1c1e22;
+  --frame-radius: 12px;
+  --frame-shadow: 0 36px 90px -34px rgb(0 0 0 / 0.95);
+
+  --titlebar-bg: #08090a;
+  --titlebar-line: #1a1c1f;
+  --titlebar-text: #d0d6e0;
+  --titlebar-muted: #62666d;
+  --light-1: #6b3b3b;
+  --light-2: #6b5a31;
+  --light-3: #33553c;
+
+  --sidebar-bg: #0b0c0d;
+  --sidebar-line: #1c1e22;
+  --main-bg: #08090a;
+  --topbar-bg: #08090a;
+  --list-bg: #0b0c0d;
+  --list-line: #1c1e22;
+  --detail-bg: #08090a;
+
+  --surface: #0f1011;
+  --surface-2: #0f1011;
+  --surface-3: #161718;
+  --text: #e5e5e6;
+  --text-2: #d0d6e0;
+  --text-3: #8a8f98;
+  --text-4: #62666d;
+  --line: #23252a;
+  --line-soft: #1a1c1f;
+  --line-strong: #383b3f;
+
+  --accent: #e4f222;
+  --accent-ink: #08090a;
+  --accent-soft: rgb(228 242 34 / 0.12);
+  --accent-text: #e4f222;
+  --success: #27a644;
+  --success-soft: rgb(39 166 68 / 0.14);
+  --warning: #f2c94c;
+  --warning-soft: rgb(242 201 76 / 0.12);
+  --danger: #eb5757;
+  --danger-soft: rgb(235 87 87 / 0.12);
+
+  --active-bg: #161718;
+  --active-text: #e5e5e6;
+  --active-bar: #6366f1;
+  --count-bg: #161718;
+  --active-count-bg: #23252a;
+  --active-count-text: #d0d6e0;
+
+  --nav-radius: 6px;
+  --control-radius: 6px;
+  --card-radius: 12px;
+  --card-radius-sm: 8px;
+  --row-radius: 6px;
+  --tag-radius: 4px;
+  --pill-radius: 999px;
+  --brand-radius: 7px;
+  --row-gap: 4px;
+
+  --input-bg: #0f1011;
+  --kbd-bg: #161718;
+  --kbd-line: #23252a;
+  --kbd-shadow: none;
+  --tag-bg: #161718;
+  --tag-text: #8a8f98;
+  --chip-active-bg: #23252a;
+  --chip-active-text: #e5e5e6;
+  --chip-active-line: #383b3f;
+
+  --row-bg: transparent;
+  --row-line: transparent;
+  --row-active-bg: #161718;
+  --row-active-line: #23252a;
+  --row-active-shadow: none;
+  --row-icon-bg: #161718;
+  --row-icon-line: #23252a;
+  --row-icon-text: #8a8f98;
+  --row-icon-radius: 6px;
+
+  --editor-bg: #0f1011;
+  --editor-head-bg: #0f1011;
+  --panel-bg: #0f1011;
+  --code-bg: #161718;
+  --code-line: #23252a;
+  --code-text: #d0d6e0;
+
+  --prompt-font: var(--sans);
+  --prompt-size: 12.5px;
+  --prompt-line: 1.72;
+  --prompt-text: #b9bec8;
+  --prompt-heading-transform: none;
+  --prompt-heading-tracking: 0;
+
+  --title-size: 22px;
+  --title-weight: 600;
+  --title-tracking: -0.03em;
+  --desc-font: var(--sans);
+  --eyebrow-transform: uppercase;
+  --eyebrow-tracking: 0.08em;
+
+  --primary-shadow: 0 0 0 1px rgb(228 242 34 / 0.14), 0 0 24px -8px rgb(228 242 34 / 0.45);
+  --brand-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.scheme-linear .brand-mark {
+  background: #6366f1;
+  color: #ffffff;
+}
+
+.scheme-linear .nav-item.active svg {
+  color: #a5a7ff;
+}
+
+.scheme-linear .row.active::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 0;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: #6366f1;
+}
+
+.scheme-linear .row.active .row-icon {
+  border-color: #383b3f;
+  background: #1c1e22;
+  color: #d0d6e0;
+}
+
+.scheme-linear .row.active .row-title {
+  color: #f7f8f8;
+}
+
+.scheme-linear .row.active .row-state {
+  color: #6ee7a0;
+}
+
+.scheme-linear .search {
+  border-color: #23252a;
+}
+
+.scheme-linear .search:focus-within {
+  border-color: #62666d;
+}
+
+.scheme-linear .chip.active {
+  border-color: #383b3f;
+}
+
+.scheme-linear .btn-primary {
+  font-weight: 500;
+}
+
+.scheme-linear .editor-card {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.015);
+}
+
+.scheme-linear .prompt h4 {
+  color: #e5e5e6;
+}
+
+.scheme-linear .prompt .var {
+  color: #e4f222;
+}
+
+.scheme-linear .tb-status .pulse {
+  box-shadow: 0 0 0 2px rgb(39 166 68 / 0.16), 0 0 8px rgb(39 166 68 / 0.5);
+}

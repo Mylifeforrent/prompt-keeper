@@ -301,7 +301,7 @@ export function PromptDetail({
             </h3>
             <Markdown
               text={prompt.systemPrompt}
-              className="rounded-lg border border-border bg-card px-3.5 py-3 text-[13px] shadow-sm"
+              className="rounded-lg border border-border bg-card px-3.5 py-3 text-[13px]"
             />
           </section>
         ) : (
@@ -324,7 +324,7 @@ export function PromptDetail({
           {prompt.userPrompt ? (
             <Markdown
               text={prompt.userPrompt}
-              className="rounded-lg border border-border bg-card px-3.5 py-3 text-[13px] shadow-sm"
+              className="rounded-lg border border-border bg-card px-3.5 py-3 text-[13px]"
             />
           ) : (
             <p className="rounded-lg border border-dashed border-border bg-card/50 px-3.5 py-3 text-xs text-muted-foreground">

@@ -1,5 +1,7 @@
+import type { DragEvent, MouseEvent } from 'react'
 import type { AssetSyncState, PromptListItem } from '../../../shared/contracts'
 import { Badge, Button, EmptyState, Input, Select } from '../../components/ui/primitives'
+import { AssetSelectionBar } from '../../components/shared/AssetSelectionBar'
 import { Icon } from '../../lib/icons'
 import { cn } from '../../lib/cn'
 import { formatDate } from '../../lib/format'
@@ -28,6 +30,15 @@ export interface PromptListProps {
   onFavoriteOnlyChange: (value: boolean) => void
   selectedId: string | null
   onSelect: (id: string) => void
+  selectedIds: ReadonlySet<string>
+  selectionBusy: boolean
+  onItemClick: (item: PromptListItem, event: MouseEvent) => void
+  onItemDragStart: (item: PromptListItem, event: DragEvent) => void
+  onItemDragEnd: () => void
+  onSelectAll: () => void
+  onClearSelection: () => void
+  onRenameSelection: () => void
+  onMoveSelection: () => void
   hasFilter: boolean
   onClearFilters: () => void
   onCreate: () => void
@@ -48,6 +59,13 @@ function SyncPill({ state }: { state: AssetSyncState }) {
     </Badge>
   )
 }
+
+const PROMPT_TILE_ACCENTS = [
+  'border-primary/25 bg-primary-soft text-primary',
+  'border-warning/25 bg-warning-soft text-warning',
+  'border-success/25 bg-success-soft text-success',
+  'border-danger/25 bg-danger-soft text-danger',
+] as const
 
 function SkeletonList({ view }: { view: PromptViewMode }) {
   if (view === 'table') {
@@ -108,6 +126,15 @@ export function PromptList({
   onFavoriteOnlyChange,
   selectedId,
   onSelect,
+  selectedIds,
+  selectionBusy,
+  onItemClick,
+  onItemDragStart,
+  onItemDragEnd,
+  onSelectAll,
+  onClearSelection,
+  onRenameSelection,
+  onMoveSelection,
   hasFilter,
   onClearFilters,
   onCreate,
@@ -121,9 +148,20 @@ export function PromptList({
   const pageCount = Math.max(1, Math.ceil(total / pageSize))
   const start = total === 0 ? 0 : page * pageSize + 1
   const end = Math.min(total, page * pageSize + items.length)
+  const tileIndex = new Map(items.map((item, index) => [item.id, index]))
 
   return (
     <div className="flex h-full min-h-0 flex-col">
+      <AssetSelectionBar
+        selectedCount={selectedIds.size}
+        totalCount={items.length}
+        canRename={selectedIds.size === 1}
+        busy={selectionBusy}
+        onSelectAll={onSelectAll}
+        onClear={onClearSelection}
+        onRename={onRenameSelection}
+        onMove={onMoveSelection}
+      />
       <div className="space-y-2 border-b border-border px-3 py-2.5">
         <div className="relative">
           <Icon
@@ -193,7 +231,7 @@ export function PromptList({
                 className={cn(
                   'flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors',
                   view === option.value
-                    ? 'bg-muted text-foreground shadow-sm'
+                    ? 'bg-muted text-foreground shadow-[inset_0_0_0_1px_var(--border)]'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -297,7 +335,11 @@ export function PromptList({
                   <tr
                     key={item.id}
                     tabIndex={0}
-                    onClick={() => onSelect(item.id)}
+                    draggable
+                    aria-selected={selectedIds.has(item.id)}
+                    onClick={(event) => onItemClick(item, event)}
+                    onDragStart={(event) => onItemDragStart(item, event)}
+                    onDragEnd={onItemDragEnd}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault()
@@ -306,11 +348,15 @@ export function PromptList({
                     }}
                     className={cn(
                       'cursor-pointer border-b border-border/60 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none',
-                      selectedId === item.id && 'bg-primary-soft/50',
+                      selectedId === item.id && 'bg-muted/70',
+                      selectedIds.has(item.id) && 'bg-primary-soft/40',
                     )}
                   >
                     <td className="py-2 pl-1 pr-2">
                       <span className="flex min-w-0 items-center gap-1.5 font-medium">
+                        {selectedIds.has(item.id) && (
+                          <Icon name="check" className="h-3 w-3 shrink-0 text-primary" strokeWidth={2.5} />
+                        )}
                         {item.isPinned && <Icon name="pin" className="h-3 w-3 shrink-0 text-primary" />}
                         {item.isFavorite && (
                           <Icon name="star" className="h-3 w-3 shrink-0 text-warning" />
@@ -357,22 +403,36 @@ export function PromptList({
                 <div className="grid grid-cols-1 gap-2.5">
                   {group.items.map((item) => {
                     const active = selectedId === item.id
+                    const selected = selectedIds.has(item.id)
                     const extraTags = item.tags.length - 2
+                    const tile = (tileIndex.get(item.id) ?? 0) % PROMPT_TILE_ACCENTS.length
                     return (
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => onSelect(item.id)}
+                        draggable
+                        aria-selected={selected}
+                        onClick={(event) => onItemClick(item, event)}
+                        onDragStart={(event) => onItemDragStart(item, event)}
+                        onDragEnd={onItemDragEnd}
                         className={cn(
-                          'group flex cursor-pointer flex-col rounded-xl border bg-card p-3.5 text-left transition-all duration-150',
-                          'hover:-translate-y-px hover:border-primary/35 hover:shadow-md',
+                          'group flex cursor-pointer flex-col rounded-xl border p-3 text-left transition-colors duration-150',
                           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
                           active
-                            ? 'border-primary/55 bg-primary-soft/25 ring-1 ring-primary/15'
-                            : 'border-border',
+                            ? 'border-border-strong bg-muted/60 shadow-[inset_0_0_0_1px_var(--border)]'
+                            : 'border-border bg-card hover:border-border-strong hover:bg-muted/30',
+                          selected && 'border-primary/50 bg-primary-soft/25 ring-1 ring-primary/40',
                         )}
                       >
-                        <div className="flex items-start gap-2">
+                        <div className="flex items-start gap-2.5">
+                          <div
+                            className={cn(
+                              'flex h-7 w-7 shrink-0 items-center justify-center rounded-md border',
+                              PROMPT_TILE_ACCENTS[tile],
+                            )}
+                          >
+                            <Icon name="message" className="h-3.5 w-3.5" />
+                          </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex min-w-0 items-center gap-1.5">
                               <span className="truncate text-[13px] font-medium leading-5">
@@ -389,8 +449,15 @@ export function PromptList({
                               {item.description || '(No description)'}
                             </p>
                           </div>
-                          <span className="tabular mt-0.5 shrink-0 text-[10px] text-muted-foreground">
-                            {formatDate(item.updatedAt, false)}
+                          <span className="flex shrink-0 items-center gap-1.5">
+                            {selected && (
+                              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary text-white">
+                                <Icon name="check" className="h-2.5 w-2.5" strokeWidth={3} />
+                              </span>
+                            )}
+                            <span className="tabular mt-0.5 text-[10px] text-muted-foreground">
+                              {formatDate(item.updatedAt, false)}
+                            </span>
                           </span>
                         </div>
 

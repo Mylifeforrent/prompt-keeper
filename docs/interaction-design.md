@@ -306,9 +306,10 @@ Since v0.5, the four asset workspaces — Prompts / Agent Instructions / Skills 
 
 ### 5.2 Visual tone
 
-- shadcn/ui style: neutral colors + a single primary color (indigo), 8px radius, thin borders, low shadows.
-- Light/dark themes supported; follow system is the default.
-- Status color semantics: success `emerald`, warning `amber`, error `red`, info `sky`; must not be used for anything else.
+- Raycast Command Dark: near-black canvas, hairline borders, compact rows, an inverted white primary action, and a blue interaction accent.
+- Dark is the canonical default. Light is a derived high-contrast variant with the same hierarchy; system follows the OS appearance.
+- Status color semantics: success `green`, warning `amber`, error `red`, info `blue`; must not be used for anything else.
+- Visual implementation details live in [`design.md`](./design.md).
 
 ---
 
@@ -851,6 +852,18 @@ Disconnecting removes only the sync relationship and does not delete local asset
 - Prompt sync empty state: when all Prompts are local-only, the strategy card says "No Prompts are currently participating in repo sync" and offers "Go to Prompts to set sync scope"; when the repo has Prompt sync disabled, the sync dialog on the detail page explains where the global switch is, instead of showing "Synced".
 - Agent Instructions empty states: with no contracts, guide to create one; when the resolution preview has no matches, explain "No persistent contracts match the current path" and suggest checking scope / glob / target capabilities; when projections are empty, guide to the contract library to select targets; when the drift filter is empty, explain "Target files have not been modified by hand".
 - A 300ms skeleton screen is allowed on first entry to each workspace (the prototype renders directly; the real product connects to SQLite).
+
+### 7.5 Library selection, drag-to-folder, and rename (required)
+
+These rules apply to the Prompt, Agent Instructions, and Skill library lists. MCP remains out of scope for this phase.
+
+- **Selection.** A plain click selects one asset and opens its detail. Cmd/Ctrl-click toggles one asset. Shift-click extends from the anchor to the clicked asset within the current page. Range selection must never include assets hidden by the current filter or page.
+- **Selection bar.** When at least one asset is selected, a selection bar shows the count, `Select all` for the current page, `Rename`, `Move to…`, and `Clear`. `Rename` is enabled only when exactly one asset is selected.
+- **Drag.** Every list row is draggable. Dragging a selected row moves the whole selection; dragging an unselected row selects it first. The folder tree marks the hovered folder and shows a root drop target while a drag is active. Dropping moves the assets immediately and reports moved, skipped, and failed counts.
+- **Move fallback.** `Move to…` opens a folder picker with existing folders and a free-text destination. It is the keyboard and narrow-window equivalent of drag-and-drop.
+- **Rename.** Rename edits the display title and the repository file stem. The dialog previews the resulting repository path. A title-only change is allowed; the file stem does not have to match the title.
+- **No remote writes.** Moving or renaming updates the local library and pending sync changes only. The next explicit push writes the new path and removes the old path; projections and Agent directories are not rewritten automatically.
+- **Per-item results.** A failed item must not hide successful siblings. The toast names the failed count and the first failure reason; the list reloads to show the applied path changes.
 
 ---
 

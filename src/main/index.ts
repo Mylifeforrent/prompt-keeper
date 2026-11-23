@@ -11,6 +11,7 @@ import type { AppContext } from './context'
 import { resolveAppPaths } from './paths'
 import { OperationManager } from './operations'
 import { createServices } from './services'
+import { applyNativeTheme, effectiveThemeFor, readThemePreference } from './services/app'
 import { AssetStore } from './services/assetStore'
 import { AuditService } from './services/auditService'
 
@@ -130,6 +131,10 @@ async function start(): Promise<void> {
   reconcileStartup(ctx)
   const services = createServices(ctx)
 
+  const theme = readThemePreference(ctx)
+  applyNativeTheme(theme)
+  const windowBackground = effectiveThemeFor(theme) === 'dark' ? '#07080a' : '#f7f7f8'
+
   mainWindow = new BrowserWindow({
     width: windowState.width,
     height: windowState.height,
@@ -138,7 +143,7 @@ async function start(): Promise<void> {
     minHeight: 700,
     show: false,
     title: APP_NAME,
-    backgroundColor: '#0b0d12',
+    backgroundColor: windowBackground,
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
       contextIsolation: true,
